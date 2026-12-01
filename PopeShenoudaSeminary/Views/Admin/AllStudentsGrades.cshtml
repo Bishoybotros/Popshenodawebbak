@@ -1,0 +1,570 @@
+@using PopeShenoudaSeminary.Helpers
+@model List<PopeShenoudaSeminary.Models.StudentSubjectGrade>
+
+@{
+    ViewData["Title"] = "درجات الطلاب";
+    var availableYears = ViewBag.AvailableYears as List<int> ?? new List<int> { AcademicYearHelper.NormalizedHistoricalYear };
+    int? selectedYear = ViewBag.SelectedYear as int?;
+    int? selectedRound = ViewBag.SelectedRound as int?;
+    string selectedPublished = ViewBag.SelectedPublished as string ?? string.Empty;
+    var gradesList = ViewBag.GradesList as List<PopeShenoudaSeminary.Models.Grade> ?? new();
+    int unpublishedRound2Count = ViewBag.UnpublishedRound2Count is int c ? c : 0;
+}
+
+@if (TempData["AlertMessage"] != null)
+{
+    var alertType = TempData["AlertType"]?.ToString();
+    <div class="custom-alert @(alertType == "success" ? "alert-success-coffee" : "alert-error-coffee")">
+        <div class="alert-icon">
+            @if (alertType == "success")
+            {
+                <i class="bi bi-check-circle-fill"></i>
+            }
+            else
+            {
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            }
+        </div>
+        <div class="alert-content">
+            @TempData["AlertMessage"]
+        </div>
+    </div>
+}
+
+@section Styles {
+    <style>
+        :root {
+            --navy: #1a3a5c;
+            --gold: #b8933a;
+            --surface: #f0f2f5;
+            --card: #fff;
+            --border: #e4e7ec;
+            --radius: 12px;
+            --shadow: 0 2px 12px rgba(26,58,92,.08);
+        }
+
+        .custom-alert {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin: 16px 24px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,.08);
+        }
+
+        .alert-success-coffee {
+            background: #f4ede4;
+            border-right: 5px solid #8b5e3c;
+            color: #5a3e2b;
+        }
+
+        .alert-error-coffee {
+            background: #fbeaea;
+            border-right: 5px solid #b42318;
+            color: #912018;
+        }
+
+        .alert-icon { font-size: 1.4rem; }
+
+        .adm-page-header {
+            background: linear-gradient(135deg, var(--navy) 0%, #244e7a 100%);
+            color: #fff;
+            padding: 1.5rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .adm-page-title { font-size: 1.45rem; font-weight: 700; margin: 0; }
+        .adm-page-sub { font-size: .85rem; color: rgba(255,255,255,.75); margin-top: .2rem; }
+
+        .btn-adm-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            background: var(--gold);
+            color: #fff;
+            padding: .55rem 1.15rem;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: .85rem;
+            font-weight: 600;
+            border: none;
+        }
+
+            .btn-adm-primary:hover { background: #a4812f; color: #fff; }
+
+        .btn-adm-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            background: rgba(255,255,255,.14);
+            color: #fff;
+            padding: .55rem 1.05rem;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: .85rem;
+            font-weight: 600;
+        }
+
+            .btn-adm-secondary:hover { background: rgba(255,255,255,.22); color: #fff; }
+
+        .adm-content {
+            padding: 1.5rem 2rem 2.5rem;
+        }
+
+        .summary-strip {
+            display: flex;
+            gap: .85rem;
+            margin-bottom: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .ss-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: .85rem 1.1rem;
+            flex: 1;
+            min-width: 120px;
+            box-shadow: var(--shadow);
+        }
+
+        .ss-val { font-size: 1.5rem; font-weight: 800; color: var(--navy); line-height: 1; }
+        .ss-lbl { font-size: .75rem; color: #6b7280; margin-top: .2rem; }
+
+        .publish-banner {
+            background: #fffbeb;
+            border: 1px solid #f59e0b;
+            border-radius: var(--radius);
+            padding: .9rem 1.25rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: .75rem;
+        }
+
+        .filter-bar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: .85rem 1rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: .75rem;
+            box-shadow: var(--shadow);
+        }
+
+            .filter-bar input,
+            .filter-bar select {
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                padding: .45rem .75rem;
+                font-size: .85rem;
+                background: #f9fafb;
+            }
+
+            .filter-bar input { flex: 1; min-width: 210px; }
+
+        .table-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+        }
+
+        .adm-table { margin: 0; }
+
+            .adm-table thead th {
+                background: rgba(26,58,92,.04);
+                color: var(--navy);
+                font-size: .76rem;
+                font-weight: 700;
+                border-bottom: 2px solid var(--border);
+                padding: .85rem 1rem;
+                white-space: nowrap;
+            }
+
+            .adm-table tbody td {
+                padding: .8rem 1rem;
+                vertical-align: middle;
+                border-bottom: 1px solid var(--border);
+                font-size: .86rem;
+            }
+
+            .adm-table tbody tr:last-child td { border-bottom: none; }
+            .adm-table tbody tr:hover { background: rgba(26,58,92,.025); }
+
+        .student-cell { display: flex; align-items: center; gap: .65rem; }
+
+        .stu-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(26,58,92,.1);
+            color: var(--navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .8rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .stu-name { font-weight: 600; color: #1e2535; display: block; }
+        .stu-sub { font-size: .74rem; color: #6b7280; }
+
+        .prog-wrap { display: flex; align-items: center; gap: .6rem; min-width: 120px; }
+
+        .prog-bar-bg {
+            flex: 1;
+            height: 6px;
+            background: var(--border);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .prog-bar-fill { height: 100%; border-radius: 99px; }
+
+        .score-badge,
+        .meta-badge {
+            display: inline-block;
+            padding: .24rem .65rem;
+            border-radius: 20px;
+            font-size: .76rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .sc-ex { background: rgba(22,128,60,.12); color: #16803c; }
+        .sc-gd { background: rgba(37,99,235,.1); color: #1d4ed8; }
+        .sc-av { background: rgba(184,147,58,.15); color: #92400e; }
+        .sc-ps { background: rgba(124,45,18,.1); color: #7c2d12; }
+        .sc-fl { background: rgba(220,38,38,.1); color: #dc2626; }
+
+        .round-1 { background: rgba(26,58,92,.1); color: var(--navy); }
+        .round-2 { background: rgba(184,147,58,.2); color: #92400e; }
+        .pub-yes { background: rgba(22,128,60,.12); color: #16803c; }
+        .pub-no { background: rgba(107,114,128,.15); color: #4b5563; }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 7px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: .85rem;
+        }
+
+        .action-edit { background: rgba(37,99,235,.1); color: #2563eb; }
+        .action-publish { background: rgba(22,128,60,.12); color: #16803c; }
+        .action-delete { background: rgba(220,38,38,.1); color: #dc2626; }
+
+        .empty-row td { text-align: center; padding: 3rem; color: #6b7280; }
+    </style>
+}
+
+<div class="adm-page-header">
+    <div>
+        <h1 class="adm-page-title">درجات جميع الطلاب</h1>
+        <div class="adm-page-sub">@Model.Count سجل مطابق للتصفية الحالية</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Admin" asp-action="Dashboard" class="btn-adm-secondary">
+            <i class="bi bi-house-door-fill"></i> لوحة التحكم
+        </a>
+        <a asp-controller="Import" asp-action="Index" class="btn-adm-secondary">
+            <i class="bi bi-file-earmark-excel-fill"></i> استيراد Excel
+        </a>
+        <a asp-controller="Admin" asp-action="AddStudentGrade" class="btn-adm-primary">
+            <i class="bi bi-person-plus-fill"></i> إضافة درجة
+        </a>
+    </div>
+</div>
+
+<div class="adm-content">
+    <!-- Summary strip -->
+    <div class="summary-strip">
+        <div class="ss-box">
+            <div class="ss-val">@Model.Count</div>
+            <div class="ss-lbl">إجمالي السجلات</div>
+        </div>
+        <div class="ss-box">
+            <div class="ss-val" style="color:#16803c">
+                @Model.Count(g => g.Subject != null && g.Score >= g.Subject.MinScore)
+            </div>
+            <div class="ss-lbl">ناجحون</div>
+        </div>
+        <div class="ss-box">
+            <div class="ss-val" style="color:#dc2626">
+                @Model.Count(g => g.Subject != null && g.Score < g.Subject.MinScore)
+            </div>
+            <div class="ss-lbl">راسبون / دور ثانٍ</div>
+        </div>
+        <div class="ss-box">
+            <div class="ss-val" style="color:var(--gold)">
+                @(Model.Any() ? Math.Round(Model.Average(g => g.Score), 1).ToString() : "—")
+            </div>
+            <div class="ss-lbl">متوسط الدرجات</div>
+        </div>
+        <div class="ss-box">
+            <div class="ss-val" style="color:#92400e">
+                @Model.Count(g => g.Round == 2)
+            </div>
+            <div class="ss-lbl">سجلات الدور الثاني</div>
+        </div>
+    </div>
+
+    <!-- Bulk Round 2 Publish Bar -->
+    @if (unpublishedRound2Count > 0)
+    {
+        <div class="publish-banner">
+            <div>
+                <strong class="text-dark">
+                    <i class="bi bi-megaphone-fill text-warning me-1"></i>
+                    يوجد @unpublishedRound2Count نتيجة للدور الثاني محفوظة كمسودة غير ظاهرة للطلاب
+                </strong>
+                <div class="small text-muted">اختر العام الدراسي (والفرقة اختيارياً) لاعتماد نشر نتائج الدور الثاني دفعة واحدة.</div>
+            </div>
+
+            <form asp-controller="Admin" asp-action="PublishSecondRound" method="post" class="d-flex flex-wrap align-items-center gap-2">
+                @Html.AntiForgeryToken()
+                <select name="year" class="form-select form-select-sm" style="width:auto;" required>
+                    @foreach (var y in availableYears)
+                    {
+                        <option value="@y" selected="@(selectedYear == y || (!selectedYear.HasValue && y == AcademicYearHelper.NormalizedHistoricalYear))">
+                            @AcademicYearHelper.Format(y)
+                        </option>
+                    }
+                </select>
+                <select name="gradeId" class="form-select form-select-sm" style="width:auto;">
+                    <option value="">كل الفرق</option>
+                    @foreach (var gr in gradesList)
+                    {
+                        <option value="@gr.Id">@gr.Name</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-sm btn-warning fw-bold"
+                        onclick="return confirm('هل أنت متأكد من نشر نتائج الدور الثاني للطلاب المحددين؟');">
+                    <i class="bi bi-check2-circle"></i> نشر نتائج الدور الثاني
+                </button>
+            </form>
+        </div>
+    }
+
+    <!-- Server + Client Filter bar -->
+    <form asp-controller="Admin" asp-action="AllStudentsGrades" method="get" class="filter-bar">
+        <i class="bi bi-search" style="color:#6b7280"></i>
+        <input type="text" id="searchInput" placeholder="بحث باسم الطالب أو الكود أو المادة..." />
+
+        <select name="year" onchange="this.form.submit()">
+            <option value="">كل الأعوام الدراسية</option>
+            @foreach (var y in availableYears)
+            {
+                <option value="@y" selected="@(selectedYear == y)">@AcademicYearHelper.Format(y)</option>
+            }
+        </select>
+
+        <select name="round" onchange="this.form.submit()">
+            <option value="">كل الأدوار</option>
+            <option value="1" selected="@(selectedRound == 1)">الدور الأول</option>
+            <option value="2" selected="@(selectedRound == 2)">الدور الثاني</option>
+        </select>
+
+        <select name="published" onchange="this.form.submit()">
+            <option value="" selected="@(string.IsNullOrEmpty(selectedPublished))">كل حالات النشر</option>
+            <option value="published" selected="@(selectedPublished == "published")">منشور للطلاب</option>
+            <option value="draft" selected="@(selectedPublished == "draft")">مسودة (غير منشور)</option>
+        </select>
+
+        <select id="filterScore">
+            <option value="">كل التقديرات</option>
+            <option value="85">ممتاز (85% فأعلى)</option>
+            <option value="75">جيد جداً (75–84%)</option>
+            <option value="60">جيد (60–74%)</option>
+            <option value="50">مقبول (ناجح وأقل من 60%)</option>
+            <option value="0">راسب / دور ثانٍ</option>
+        </select>
+    </form>
+
+    <!-- Table -->
+    <div class="table-card">
+        <table class="table adm-table" id="gradesTable">
+            <thead>
+                <tr>
+                    <th style="width:42px">#</th>
+                    <th>الطالب</th>
+                    <th>المادة</th>
+                    <th>العام الدراسي</th>
+                    <th>الدور</th>
+                    <th>حالة النشر</th>
+                    <th style="width:160px">التقدم</th>
+                    <th>الدرجة</th>
+                    <th>التقدير</th>
+                    <th style="width:120px">إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int idx = 1;
+                }
+                @foreach (var g in Model)
+                {
+                    var maxScore = g.Subject?.MaxScore ?? 100;
+                    var minScore = g.Subject?.MinScore ?? 50;
+                    var percentage = maxScore > 0 ? (g.Score / maxScore) * 100 : 0;
+                    var pct = Math.Min(percentage, 100);
+                    var isPassed = g.Score >= minScore;
+
+                    var bar = !isPassed ? "#dc2626"
+                        : percentage >= 85 ? "#16803c"
+                        : percentage >= 75 ? "#2563eb"
+                        : percentage >= 60 ? "#b8933a"
+                        : "#92400e";
+
+                    var cls = !isPassed ? "sc-fl"
+                        : percentage >= 85 ? "sc-ex"
+                        : percentage >= 75 ? "sc-gd"
+                        : percentage >= 60 ? "sc-av"
+                        : "sc-ps";
+
+                    var lbl = AcademicYearHelper.GetAppreciationLabel(g.Score, maxScore, minScore, g.Round);
+                    var init = g.Student?.FullName?.Length > 0 ? g.Student.FullName[0].ToString() : "؟";
+
+                    <tr data-name="@($"{g.Student?.FullName} {g.Student?.Code}".ToLower())"
+                        data-subject="@g.Subject?.Name?.ToLower()"
+                        data-score="@percentage"
+                        data-passed="@isPassed.ToString().ToLower()">
+                        <td style="color:#9ca3af;font-size:.8rem">@(idx++)</td>
+                        <td>
+                            <div class="student-cell">
+                                <div class="stu-avatar">@init</div>
+                                <div>
+                                    <span class="stu-name">@g.Student?.FullName</span>
+                                    <span class="stu-sub">@g.Student?.Code — @(g.Grade?.Name ?? $"فرقة {g.GradeId}")</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="color:#4b5563">@g.Subject?.Name</td>
+                        <td>@AcademicYearHelper.Format(g.Year)</td>
+                        <td>
+                            <span class="meta-badge @(g.Round == 2 ? "round-2" : "round-1")">
+                                @AcademicYearHelper.FormatRound(g.Round)
+                            </span>
+                        </td>
+                        <td>
+                            <span class="meta-badge @(g.IsPublished ? "pub-yes" : "pub-no")">
+                                @(g.IsPublished ? "منشور" : "مسودة")
+                            </span>
+                        </td>
+                        <td>
+                            <div class="prog-wrap">
+                                <div class="prog-bar-bg">
+                                    <div class="prog-bar-fill" style="width:@(pct)%;background:@bar;"></div>
+                                </div>
+                                <span style="font-size:.75rem;color:#6b7280;min-width:28px">@g.Score</span>
+                            </div>
+                        </td>
+                        <td><strong>@g.Score / @maxScore</strong></td>
+                        <td><span class="score-badge @cls">@lbl</span></td>
+                        <td>
+                            <div class="d-flex align-items-center gap-1">
+                                <a asp-controller="Grades" asp-action="EditStudentGrade" asp-route-id="@g.Id"
+                                   class="action-btn action-edit" title="تعديل">
+                                    <i class="bi bi-pencil-fill"></i>
+                                </a>
+
+                                <form asp-controller="Admin" asp-action="TogglePublish" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@g.Id" />
+                                    <input type="hidden" name="year" value="@selectedYear" />
+                                    <input type="hidden" name="round" value="@selectedRound" />
+                                    <input type="hidden" name="published" value="@selectedPublished" />
+                                    <button type="submit" class="action-btn action-publish"
+                                            title="@(g.IsPublished ? "تحويل لمسودة" : "نشر للطالب")">
+                                        <i class="bi @(g.IsPublished ? "bi-eye-slash-fill" : "bi-eye-fill")"></i>
+                                    </button>
+                                </form>
+
+                                <form asp-controller="Grades" asp-action="Delete" asp-route-id="@g.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="action-btn action-delete" title="حذف"
+                                            onclick="return confirm('هل تريد حذف هذه الدرجة نهائياً؟');">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="10" class="empty-row">
+                            <i class="bi bi-bar-chart" style="font-size:2rem;display:block;margin-bottom:.5rem;color:#d1d5db"></i>
+                            لا توجد درجات مطابقة لمعايير البحث
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const filterSelect = document.getElementById('filterScore');
+        const rows = [...document.querySelectorAll('#gradesTable tbody tr[data-name]')];
+
+        function applyFilter() {
+            const q = searchInput.value.toLowerCase().trim();
+            const rng = filterSelect.value;
+
+            rows.forEach(r => {
+                const name = r.dataset.name || '';
+                const subject = r.dataset.subject || '';
+                const score = parseFloat(r.dataset.score) || 0;
+                const passed = r.dataset.passed === 'true';
+
+                const matchQ = !q || name.includes(q) || subject.includes(q);
+                let matchRng = true;
+
+                if (rng === '85') matchRng = score >= 85;
+                else if (rng === '75') matchRng = score >= 75 && score < 85;
+                else if (rng === '60') matchRng = score >= 60 && score < 75;
+                else if (rng === '50') matchRng = passed && score < 60;
+                else if (rng === '0') matchRng = !passed;
+
+                r.style.display = (matchQ && matchRng) ? '' : 'none';
+            });
+        }
+
+        searchInput.addEventListener('input', applyFilter);
+        filterSelect.addEventListener('change', applyFilter);
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const alert = document.querySelector(".custom-alert");
+            if (alert) {
+                setTimeout(() => {
+                    alert.style.transition = "all .4s ease";
+                    alert.style.opacity = "0";
+                    setTimeout(() => alert.remove(), 400);
+                }, 5000);
+            }
+        });
+    </script>
+}

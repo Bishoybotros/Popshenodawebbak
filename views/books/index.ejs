@@ -1,0 +1,124 @@
+<style>
+    :root {
+        --navy: #5C4033;
+        --gold: #C69C6D;
+        --surface: #F7F1EA;
+        --card: #FFFDF9;
+        --border: #E6D8C9;
+        --radius: 12px;
+        --shadow: 0 4px 16px rgba(92,64,51,.12);
+    }
+
+    .adm-page-header {
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .adm-page-title { font-size: 1.1rem; font-weight: 700; color: var(--navy); margin: 0; }
+    .adm-page-sub { font-size: .8rem; color: #8B7355; margin-top: .15rem; }
+
+    .btn-adm-primary {
+        display: inline-flex; align-items: center; gap: .4rem;
+        background: #6F4E37; color: #fff; padding: .5rem 1.1rem;
+        border-radius: 9px; font-size: .83rem; font-weight: 600;
+        text-decoration: none; border: none;
+    }
+    .btn-adm-primary:hover { background: #4B3621; color: #fff; }
+
+    .btn-adm-secondary {
+        display: inline-flex; align-items: center; gap: .4rem;
+        background: #A67B5B; color: #fff; padding: .5rem 1.1rem;
+        border-radius: 9px; font-size: .83rem; font-weight: 600;
+        text-decoration: none; border: none;
+    }
+    .btn-adm-secondary:hover { background: #8B6B4F; color: #fff; }
+
+    .adm-content { padding: 1.5rem; }
+    .table-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+    .adm-table { margin: 0; }
+    .adm-table thead th {
+        background: rgba(111,78,55,.08);
+        color: var(--navy);
+        font-size: .75rem;
+        font-weight: 700;
+        border-bottom: 2px solid var(--border);
+        padding: .85rem 1.1rem;
+    }
+    .adm-table tbody td {
+        padding: .85rem 1.1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--border);
+    }
+</style>
+
+<% if (flash) { %>
+    <div class="container mt-3">
+        <div class="alert <%= flash.type === 'success' ? 'alert-success' : 'alert-danger' %>">
+            <%- flash.message %>
+        </div>
+    </div>
+<% } %>
+
+<div class="adm-page-header">
+    <div>
+        <h1 class="adm-page-title">إدارة الكتب</h1>
+        <div class="adm-page-sub"><%= books.length %> كتاب متاح</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/Admin/Dashboard" class="btn-adm-secondary">
+            <i class="bi bi-house-door-fill"></i> لوحة التحكم
+        </a>
+        <a href="/Admin/UploadBook" class="btn-adm-primary">
+            <i class="bi bi-cloud-upload-fill"></i> رفع كتاب جديد
+        </a>
+    </div>
+</div>
+
+<div class="adm-content">
+    <div class="table-card">
+        <table class="table adm-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>اسم الكتاب</th>
+                    <th>السنة الدراسية</th>
+                    <th>الملف</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% books.forEach((book, idx) => { %>
+                    <tr>
+                        <td><%= idx + 1 %></td>
+                        <td><strong><%= book.title %></strong></td>
+                        <td><%= book.grade ? book.grade.name : '—' %></td>
+                        <td>
+                            <a href="<%= book.filePath %>" target="_blank" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-file-earmark-pdf-fill text-danger"></i> تحميل PDF
+                            </a>
+                        </td>
+                    </tr>
+                <% }); %>
+                <% if (books.length === 0) { %>
+                    <tr><td colspan="4" class="text-center p-4 text-muted">لا توجد كتب مسجّلة</td></tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="preloader">
+    <span>LOADING</span>
+    <span class="loader"></span>
+</div>

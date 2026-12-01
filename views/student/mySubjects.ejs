@@ -1,0 +1,12 @@
+<div class="container py-4">
+    <h2>المواد الدراسية</h2>
+    <ul>
+        <% subjects.forEach(subject => { %>
+            <li><%= subject.name %></li>
+        <% }); %>
+    </ul>
+</div>
+<div class="preloader">
+    <span>LOADING</span>
+    <span class="loader"></span>
+</div>

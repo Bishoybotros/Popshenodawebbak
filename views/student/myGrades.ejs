@@ -1,0 +1,25 @@
+<div class="container py-4">
+    <h2>My Grades</h2>
+    <div class="card-body p-0">
+        <table class="table table-striped table-responsive" role="table">
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% grades.forEach(g => { %>
+                    <tr>
+                        <td><%= g.subject ? g.subject.name : '' %></td>
+                        <td><%= g.score %></td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="preloader">
+    <span>LOADING</span>
+    <span class="loader"></span>
+</div>

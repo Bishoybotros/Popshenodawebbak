@@ -1,0 +1,282 @@
+@using PopeShenoudaSeminary.Helpers
+@model PopeShenoudaSeminary.Models.StudentSubjectGrade
+
+@{
+    ViewData["Title"] = "تعديل درجة";
+    var students = ViewBag.Students as List<PopeShenoudaSeminary.Models.User> ?? new();
+    var subjects = ViewBag.Subjects as List<PopeShenoudaSeminary.Models.Subject> ?? new();
+    var academicYears = ViewBag.AcademicYears as List<int> ?? new List<int> { AcademicYearHelper.NormalizedHistoricalYear };
+}
+
+@section Styles {
+    <style>
+        :root {
+            --navy: #1a3a5c;
+            --gold: #b8933a;
+            --surface: #f0f2f5;
+            --card: #fff;
+            --border: #e4e7ec;
+            --radius: 12px;
+            --shadow: 0 2px 12px rgba(26,58,92,.08);
+        }
+
+        .adm-page-header {
+            background: linear-gradient(135deg, var(--navy) 0%, #244e7a 100%);
+            color: #fff;
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .back-btn {
+            color: rgba(255,255,255,.85);
+            text-decoration: none;
+            font-size: .85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            padding: .4rem .8rem;
+            border-radius: 8px;
+            background: rgba(255,255,255,.12);
+        }
+
+        .adm-page-title { font-size: 1.35rem; font-weight: 700; margin: 0; }
+        .adm-page-sub { font-size: .82rem; color: rgba(255,255,255,.75); }
+
+        .adm-content {
+            max-width: 760px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .form-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .form-card-header {
+            padding: 1.1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            background: rgba(26,58,92,.03);
+        }
+
+        .form-card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: rgba(26,58,92,.1);
+            color: var(--navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-card-header h5 { margin: 0; font-weight: 700; color: var(--navy); }
+        .form-card-body { padding: 1.5rem; }
+        .form-group { margin-bottom: 1.15rem; }
+        .form-label { display: block; font-size: .85rem; font-weight: 600; color: #1e2535; margin-bottom: .45rem; }
+        .form-label span { color: #dc2626; }
+
+        .form-control-adm {
+            width: 100%;
+            padding: .62rem .9rem;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            font-size: .9rem;
+            background: #f9fafb;
+        }
+
+            .form-control-adm:focus {
+                border-color: var(--navy);
+                box-shadow: 0 0 0 3px rgba(26,58,92,.1);
+                background: #fff;
+                outline: none;
+            }
+
+        .form-card-footer {
+            padding: 1.1rem 1.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+        }
+
+        .btn-save {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            background: var(--navy);
+            color: #fff;
+            padding: .58rem 1.4rem;
+            border-radius: 9px;
+            font-size: .875rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            color: #6b7280;
+            text-decoration: none;
+            font-size: .875rem;
+            padding: .58rem 1.1rem;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+        }
+    </style>
+}
+
+<div class="adm-page-header">
+    <a asp-controller="Admin" asp-action="AllStudentsGrades" class="back-btn">
+        <i class="bi bi-arrow-right"></i> رجوع
+    </a>
+    <div>
+        <h1 class="adm-page-title">تعديل درجة طالب</h1>
+        <div class="adm-page-sub">تحديث الدرجة أو الدور الامتحاني أو العام الدراسي أو حالة النشر</div>
+    </div>
+</div>
+
+<div class="adm-content">
+    <div class="form-card">
+        <div class="form-card-header">
+            <div class="form-card-icon"><i class="bi bi-pencil-square"></i></div>
+            <h5>بيانات الدرجة</h5>
+        </div>
+
+        <form asp-controller="Grades" asp-action="EditStudentGrade" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-card-body">
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="All" class="alert alert-danger mb-3"></div>
+                }
+
+                <!-- Student -->
+                <div class="form-group">
+                    <label class="form-label">الطالب <span>*</span></label>
+                    <select asp-for="StudentId" id="studentSelect" class="form-control-adm" required>
+                        <option value="">— اختر الطالب —</option>
+                        @foreach (var stu in students)
+                        {
+                            <option value="@stu.Id" data-gradeid="@(stu.GradeId ?? 0)">
+                                @stu.FullName (@stu.Code — @(stu.Grade?.Name ?? "بدون فرقة"))
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Subject -->
+                <div class="form-group">
+                    <label class="form-label">المادة الدراسية <span>*</span></label>
+                    <select asp-for="SubjectId" id="subjectSelect" class="form-control-adm" required>
+                        <option value="">— اختر المادة —</option>
+                        @foreach (var sub in subjects)
+                        {
+                            <option value="@sub.Id"
+                                    data-gradeid="@sub.GradeId"
+                                    data-maxscore="@sub.MaxScore">
+                                @sub.Name — @(sub.Grade?.Name ?? $"فرقة {sub.GradeId}") (العظمى: @sub.MaxScore)
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="row g-3">
+                    <!-- Academic Year -->
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">العام الدراسي <span>*</span></label>
+                            <select asp-for="Year" class="form-control-adm" required>
+                                <option value="">— اختر العام الدراسي —</option>
+                                @foreach (var y in academicYears)
+                                {
+                                    <option value="@y">@AcademicYearHelper.Format(y)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Exam Round -->
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">الدور الامتحاني <span>*</span></label>
+                            <select asp-for="Round" class="form-control-adm" required>
+                                <option value="1">الدور الأول</option>
+                                <option value="2">الدور الثاني</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Score -->
+                <div class="form-group">
+                    <label class="form-label">
+                        الدرجة <span>*</span>
+                        <span id="scoreHint" style="font-weight:400;color:#6b7280;font-size:.78rem"></span>
+                    </label>
+                    <input asp-for="Score" id="scoreInput" type="number" step="0.5" min="0"
+                           class="form-control-adm" required />
+                </div>
+
+                <!-- Publication Status -->
+                <div class="form-group mb-0">
+                    <div class="form-check form-switch">
+                        <input asp-for="IsPublished" class="form-check-input" type="checkbox" id="isPublishedSwitch" />
+                        <label class="form-check-label fw-semibold" for="isPublishedSwitch">
+                            منشورة وظاهرة للطالب
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-card-footer">
+                <button type="submit" class="btn-save">
+                    <i class="bi bi-floppy-fill"></i> حفظ التعديل
+                </button>
+                <a asp-controller="Admin" asp-action="AllStudentsGrades" class="btn-cancel">
+                    إلغاء
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const studentSelect = document.getElementById('studentSelect');
+    const subjectSelect = document.getElementById('subjectSelect');
+    const scoreInput    = document.getElementById('scoreInput');
+    const scoreHint     = document.getElementById('scoreHint');
+
+    function syncSubjectsAndMax() {
+        const stuOpt = studentSelect.options[studentSelect.selectedIndex];
+        const stuGradeId = stuOpt ? stuOpt.dataset.gradeid : '';
+        Array.from(subjectSelect.options).forEach((opt, idx) => {
+            if (idx === 0) return;
+            const visible = !stuGradeId || stuGradeId === '0' || opt.dataset.gradeid === stuGradeId;
+            opt.hidden = !visible;
+        });
+
+        const subOpt = subjectSelect.options[subjectSelect.selectedIndex];
+        const max = subOpt && subOpt.dataset.maxscore ? subOpt.dataset.maxscore : 100;
+        scoreInput.max = max;
+        scoreHint.textContent = `(0 – ${max})`;
+    }
+
+    studentSelect.addEventListener('change', syncSubjectsAndMax);
+    subjectSelect.addEventListener('change', syncSubjectsAndMax);
+    syncSubjectsAndMax();
+</script>
+}

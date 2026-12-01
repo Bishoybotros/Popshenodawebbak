@@ -1,0 +1,513 @@
+@using PopeShenoudaSeminary.Helpers
+@model PopeShenoudaSeminary.ViewModels.StudentGradesViewModel
+
+@{
+    ViewData["Title"] = "درجاتي";
+    var firstRound = Model.FirstRoundGrades;
+    var secondRound = Model.SecondRoundGrades;
+    string yearLabel = Model.SelectedYear > 0 ? AcademicYearHelper.Format(Model.SelectedYear) : "غير محدد";
+}
+
+@section Styles {
+    <style>
+        :root {
+            --navy: #5C4033;
+            --navy-light: #6F4E37;
+            --gold: #C69C6D;
+            --gold-light: #D2B48C;
+            --surface: #F5EFE6;
+            --card: #FFFDF9;
+            --border: #E6D8C9;
+            --text-main: #4B3621;
+            --text-muted: #8B7355;
+            --success: #6B8E23;
+            --warning: #A67B5B;
+            --danger: #B22222;
+            --radius: 12px;
+            --shadow: 0 4px 16px rgba(92,64,51,.12);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #5C4033 0%, #6F4E37 100%);
+            padding: 2rem 0 1.75rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+            .page-header h1 {
+                color: #fff;
+                font-size: 1.5rem;
+                font-weight: 700;
+                margin: 0;
+            }
+
+            .page-header p {
+                color: rgba(255,255,255,.72);
+                font-size: .88rem;
+                margin: .35rem 0 0;
+            }
+
+        .back-link {
+            color: rgba(255,255,255,.78);
+            font-size: .83rem;
+            text-decoration: none;
+        }
+
+            .back-link:hover {
+                color: #fff;
+            }
+
+        .year-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            background: rgba(198,156,109,.22);
+            color: #F5EFE6;
+            border: 1px solid rgba(198,156,109,.45);
+            padding: .3rem .85rem;
+            border-radius: 99px;
+            font-size: .82rem;
+            font-weight: 600;
+        }
+
+        .section-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: .75rem;
+            margin-bottom: 1rem;
+            padding: .85rem 1.25rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-right: 4px solid var(--navy);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+            .section-banner.round-two {
+                border-right-color: var(--gold);
+                background: linear-gradient(90deg, #FFFDF9 0%, #FAF3E8 100%);
+            }
+
+            .section-banner h2 {
+                margin: 0;
+                font-size: 1.15rem;
+                font-weight: 700;
+                color: var(--text-main);
+            }
+
+        .round-tag {
+            font-size: .78rem;
+            font-weight: 700;
+            padding: .28rem .8rem;
+            border-radius: 20px;
+            background: rgba(92,64,51,.1);
+            color: var(--navy);
+        }
+
+            .round-tag.round-two-tag {
+                background: rgba(198,156,109,.22);
+                color: #6F4E37;
+            }
+
+        .grades-card,
+        .summary-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .grades-card {
+            overflow: hidden;
+        }
+
+        .grades-table {
+            margin: 0;
+        }
+
+            .grades-table thead th {
+                background: rgba(92,64,51,.06);
+                color: var(--navy);
+                font-size: .78rem;
+                font-weight: 700;
+                letter-spacing: .04em;
+                border-bottom: 2px solid var(--border);
+                padding: .85rem 1.25rem;
+            }
+
+            .grades-table tbody td {
+                padding: .9rem 1.25rem;
+                vertical-align: middle;
+                border-bottom: 1px solid var(--border);
+                font-size: .9rem;
+            }
+
+            .grades-table tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+            .grades-table tbody tr:hover {
+                background: rgba(92,64,51,.03);
+            }
+
+        .subject-name {
+            font-weight: 600;
+            color: #1e2535;
+        }
+
+        .score-pill {
+            display: inline-block;
+            padding: .3rem .85rem;
+            border-radius: 20px;
+            font-size: .82rem;
+            font-weight: 700;
+        }
+
+        .score-excellent {
+            background: rgba(22,128,60,.12);
+            color: #16803c;
+        }
+
+        .score-good {
+            background: rgba(37,99,235,.1);
+            color: #1d4ed8;
+        }
+
+        .score-average {
+            background: rgba(184,147,58,.15);
+            color: #92400e;
+        }
+
+        .score-pass {
+            background: rgba(124,45,18,.1);
+            color: #7c2d12;
+        }
+
+        .score-fail {
+            background: rgba(220,38,38,.1);
+            color: #dc2626;
+        }
+
+        .bar-cell {
+            width: 220px;
+        }
+
+        .mini-bar-wrap {
+            height: 6px;
+            background: var(--border);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .mini-bar {
+            height: 100%;
+            border-radius: 99px;
+        }
+
+        .summary-box {
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .summary-val {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--navy);
+        }
+
+        .summary-lbl {
+            font-size: .8rem;
+            color: #6b7280;
+            margin-top: .2rem;
+        }
+    </style>
+}
+
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+                <a asp-controller="Student" asp-action="Dashboard" class="back-link">
+                    <i class="bi bi-arrow-right"></i> العودة للوحة الطالب
+                </a>
+                <h1 class="mt-2">درجاتي</h1>
+                <p>
+                    النتائج الأكاديمية المعتمدة
+                    @if (!string.IsNullOrWhiteSpace(Model.Student?.Grade?.Name))
+                    {
+                        <span>— الفرقة: @Model.Student.Grade.Name</span>
+                    }
+                </p>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap mt-2">
+                @if (Model.SelectedYear > 0)
+                {
+                    <span class="year-badge">
+                        <i class="bi bi-calendar-check"></i>
+                        العام الدراسي: @yearLabel
+                    </span>
+                }
+
+                @if (Model.AvailableYears.Count > 1)
+                {
+                    <form asp-controller="Student" asp-action="Grades" method="get" class="d-inline-flex align-items-center gap-2">
+                        <select name="year" class="form-select form-select-sm" onchange="this.form.submit()"
+                                style="background:#FFFDF9;border-color:#D2B48C;color:#4B3621;min-width:140px;">
+                            @foreach (var y in Model.AvailableYears)
+                            {
+                                <option value="@y" selected="@(y == Model.SelectedYear)">@AcademicYearHelper.Format(y)</option>
+                            }
+                        </select>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="preloader">
+        <span>LOADING</span>
+        <span class="loader"></span>
+    </div>
+
+    <!-- ===================================================
+         SECTION 1: FIRST ROUND RESULTS (نتيجة الدور الأول)
+    ==================================================== -->
+    <div class="section-banner">
+        <h2><i class="bi bi-award-fill me-2" style="color:var(--navy)"></i>نتيجة الدور الأول</h2>
+        <span class="round-tag">@AcademicYearHelper.FormatRound(1) — @yearLabel</span>
+    </div>
+
+    <!-- First Round Summary row -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="summary-box">
+                <div class="summary-val">@firstRound.Count</div>
+                <div class="summary-lbl">إجمالي المواد</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="summary-box">
+                <div class="summary-val" style="color:#16803c">
+                    @firstRound.Count(g => g.Subject != null && g.Score >= g.Subject.MinScore)
+                </div>
+                <div class="summary-lbl">مواد ناجحة</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="summary-box">
+                <div class="summary-val" style="color:#dc2626">
+                    @firstRound.Count(g => g.Subject != null && g.Score < g.Subject.MinScore)
+                </div>
+                <div class="summary-lbl">مواد راسبة</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="summary-box">
+                <div class="summary-val" style="color:var(--gold)">
+                    @(firstRound.Any(g => g.Subject != null && g.Subject.MaxScore > 0)
+                        ? Math.Round(
+                            firstRound
+                                .Where(g => g.Subject != null && g.Subject.MaxScore > 0)
+                                .Average(g => (g.Score / g.Subject!.MaxScore) * 100), 1) + "%"
+                        : "—")
+                </div>
+                <div class="summary-lbl">المتوسط العام</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- First Round Grades table -->
+    <div class="grades-card">
+        <table class="table grades-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>المادة</th>
+                    <th class="bar-cell d-none d-md-table-cell">التقدم</th>
+                    <th>الدرجة</th>
+                    <th>التقدير</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int i = 1;
+                    var orderedFirstRound = firstRound
+                        .OrderByDescending(g => g.Subject?.MaxScore > 0
+                            ? (g.Score / g.Subject.MaxScore) * 100
+                            : 0);
+                }
+
+                @foreach (var g in orderedFirstRound)
+                {
+                    var maxScore = g.Subject?.MaxScore ?? 100;
+                    var minScore = g.Subject?.MinScore ?? 50;
+                    var percentage = maxScore > 0 ? (g.Score / maxScore) * 100 : 0;
+                    var pct = Math.Min(percentage, 100);
+                    var isPassed = g.Score >= minScore;
+
+                    var bar = !isPassed ? "#dc2626"
+                        : percentage >= 85 ? "#16803c"
+                        : percentage >= 75 ? "#2563eb"
+                        : percentage >= 60 ? "#b8933a"
+                        : "#92400e";
+
+                    var cls = !isPassed ? "score-fail"
+                        : percentage >= 85 ? "score-excellent"
+                        : percentage >= 75 ? "score-good"
+                        : percentage >= 60 ? "score-average"
+                        : "score-pass";
+
+                    var label = AcademicYearHelper.GetAppreciationLabel(g.Score, maxScore, minScore, 1);
+
+                    <tr>
+                        <td style="color:#6b7280;font-size:.8rem">@(i++)</td>
+                        <td><span class="subject-name">@g.Subject?.Name</span></td>
+                        <td class="bar-cell d-none d-md-table-cell">
+                            <div class="mini-bar-wrap">
+                                <div class="mini-bar" style="width:@pct%; background:@bar;"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <strong>@g.Score / @maxScore</strong>
+                            <small class="text-muted">(@Math.Round(percentage, 1)%)</small>
+                        </td>
+                        <td><span class="score-pill @cls">@label</span></td>
+                    </tr>
+                }
+
+                @if (!firstRound.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center p-4 text-muted">
+                            لا توجد درجات منشورة للدور الأول في هذا العام الدراسي
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===================================================
+         SECTION 2: SECOND ROUND RESULTS (نتيجة الدور الثاني)
+         Shown ONLY when published Round 2 grades exist.
+    ==================================================== -->
+    @if (Model.HasSecondRoundResults)
+    {
+        <div class="mt-5 pt-2" id="second-round-section">
+            <div class="section-banner round-two">
+                <h2><i class="bi bi-journal-check me-2" style="color:var(--gold)"></i>نتيجة الدور الثاني</h2>
+                <span class="round-tag round-two-tag">@AcademicYearHelper.FormatRound(2) — @yearLabel</span>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="summary-box">
+                        <div class="summary-val">@secondRound.Count</div>
+                        <div class="summary-lbl">مواد الدور الثاني</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <div class="summary-box">
+                        <div class="summary-val" style="color:#16803c">
+                            @secondRound.Count(g => g.Subject != null && g.Score >= g.Subject.MinScore)
+                        </div>
+                        <div class="summary-lbl">ناجحة بالدور الثاني</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <div class="summary-box">
+                        <div class="summary-val" style="color:#dc2626">
+                            @secondRound.Count(g => g.Subject != null && g.Score < g.Subject.MinScore)
+                        </div>
+                        <div class="summary-lbl">راسبة بالدور الثاني</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <div class="summary-box">
+                        <div class="summary-val" style="color:var(--gold)">
+                            @(secondRound.Any(g => g.Subject != null && g.Subject.MaxScore > 0)
+                                ? Math.Round(
+                                    secondRound
+                                        .Where(g => g.Subject != null && g.Subject.MaxScore > 0)
+                                        .Average(g => (g.Score / g.Subject!.MaxScore) * 100), 1) + "%"
+                                : "—")
+                        </div>
+                        <div class="summary-lbl">متوسط الدور الثاني</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grades-card">
+                <table class="table grades-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>المادة</th>
+                            <th class="bar-cell d-none d-md-table-cell">التقدم</th>
+                            <th>الدرجة</th>
+                            <th>التقدير</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int j = 1;
+                            var orderedSecondRound = secondRound
+                                .OrderByDescending(g => g.Subject?.MaxScore > 0
+                                    ? (g.Score / g.Subject.MaxScore) * 100
+                                    : 0);
+                        }
+
+                        @foreach (var g in orderedSecondRound)
+                        {
+                            var maxScore = g.Subject?.MaxScore ?? 100;
+                            var minScore = g.Subject?.MinScore ?? 50;
+                            var percentage = maxScore > 0 ? (g.Score / maxScore) * 100 : 0;
+                            var pct = Math.Min(percentage, 100);
+                            var isPassed = g.Score >= minScore;
+
+                            var bar = !isPassed ? "#dc2626"
+                                : percentage >= 85 ? "#16803c"
+                                : percentage >= 75 ? "#2563eb"
+                                : percentage >= 60 ? "#b8933a"
+                                : "#92400e";
+
+                            var cls = !isPassed ? "score-fail"
+                                : percentage >= 85 ? "score-excellent"
+                                : percentage >= 75 ? "score-good"
+                                : percentage >= 60 ? "score-average"
+                                : "score-pass";
+
+                            var label = AcademicYearHelper.GetAppreciationLabel(g.Score, maxScore, minScore, 2);
+
+                            <tr>
+                                <td style="color:#6b7280;font-size:.8rem">@(j++)</td>
+                                <td><span class="subject-name">@g.Subject?.Name</span></td>
+                                <td class="bar-cell d-none d-md-table-cell">
+                                    <div class="mini-bar-wrap">
+                                        <div class="mini-bar" style="width:@pct%; background:@bar;"></div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <strong>@g.Score / @maxScore</strong>
+                                    <small class="text-muted">(@Math.Round(percentage, 1)%)</small>
+                                </td>
+                                <td><span class="score-pill @cls">@label</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
