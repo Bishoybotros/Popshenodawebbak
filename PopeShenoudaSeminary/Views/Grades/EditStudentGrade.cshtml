@@ -9,131 +9,114 @@
 }
 
 @section Styles {
-    <style>
-        :root {
-            --navy: #1a3a5c;
-            --gold: #b8933a;
-            --surface: #f0f2f5;
-            --card: #fff;
-            --border: #e4e7ec;
-            --radius: 12px;
-            --shadow: 0 2px 12px rgba(26,58,92,.08);
-        }
+<style>
+    :root {
+        --navy: #1a3a5c; --gold: #b8933a;
+        --surface: #f0f2f5; --card: #fff;
+        --border: #e4e7ec; --radius: 12px;
+        --shadow: 0 2px 12px rgba(26,58,92,.08);
+    }
 
-        .adm-page-header {
-            background: linear-gradient(135deg, var(--navy) 0%, #244e7a 100%);
-            color: #fff;
-            padding: 1.5rem 2rem;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
+    .adm-page-header {
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+        padding: 1.25rem 1.5rem;
+        display: flex; align-items: center; gap: .75rem;
+    }
 
-        .back-btn {
-            color: rgba(255,255,255,.85);
-            text-decoration: none;
-            font-size: .85rem;
-            display: inline-flex;
-            align-items: center;
-            gap: .35rem;
-            padding: .4rem .8rem;
-            border-radius: 8px;
-            background: rgba(255,255,255,.12);
-        }
+    .adm-page-title { font-size: 1.1rem; font-weight: 700; color: var(--navy); margin: 0; }
+    .adm-page-sub   { font-size: .8rem; color: #6b7280; margin-top: .15rem; }
 
-        .adm-page-title { font-size: 1.35rem; font-weight: 700; margin: 0; }
-        .adm-page-sub { font-size: .82rem; color: rgba(255,255,255,.75); }
+    .back-btn {
+        display: inline-flex; align-items: center; gap: .4rem;
+        color: #6b7280; text-decoration: none; font-size: .83rem;
+        padding: .4rem .75rem; border-radius: 8px;
+        border: 1px solid var(--border); background: var(--surface);
+        transition: all .15s;
+    }
+    .back-btn:hover { background: var(--border); color: var(--navy); }
 
-        .adm-content {
-            max-width: 760px;
-            margin: 2rem auto;
-            padding: 0 1rem;
-        }
+    .adm-content { padding: 1.5rem; }
 
-        .form-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            overflow: hidden;
-        }
+    .form-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        max-width: 580px;
+        overflow: hidden;
+    }
 
-        .form-card-header {
-            padding: 1.1rem 1.5rem;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            gap: .75rem;
-            background: rgba(26,58,92,.03);
-        }
+    .form-card-header {
+        padding: 1.1rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        display: flex; align-items: center; gap: .6rem;
+    }
+    .form-card-icon {
+        width: 34px; height: 34px; border-radius: 8px;
+        background: rgba(26,58,92,.08);
+        display: flex; align-items: center; justify-content: center;
+        color: var(--navy); font-size: 1rem;
+    }
+    .form-card-header h5 { font-size: .95rem; font-weight: 700; color: var(--navy); margin: 0; }
 
-        .form-card-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 9px;
-            background: rgba(26,58,92,.1);
-            color: var(--navy);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+    .form-card-body { padding: 1.5rem; }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-label {
+        display: block;
+        font-size: .8rem; font-weight: 700;
+        color: var(--navy); margin-bottom: .45rem;
+        letter-spacing: .02em;
+    }
+    .form-label span { color: #dc2626; margin-right: .2rem; }
 
-        .form-card-header h5 { margin: 0; font-weight: 700; color: var(--navy); }
-        .form-card-body { padding: 1.5rem; }
-        .form-group { margin-bottom: 1.15rem; }
-        .form-label { display: block; font-size: .85rem; font-weight: 600; color: #1e2535; margin-bottom: .45rem; }
-        .form-label span { color: #dc2626; }
+    .form-control-adm {
+        display: block; width: 100%;
+        padding: .6rem .9rem;
+        border: 1.5px solid var(--border);
+        border-radius: 9px;
+        font-size: .88rem; color: #1e2535;
+        background: var(--surface);
+        transition: border .2s, box-shadow .2s;
+        outline: none;
+        appearance: none;
+    }
+    .form-control-adm:focus {
+        border-color: var(--navy);
+        box-shadow: 0 0 0 3px rgba(26,58,92,.1);
+        background: #fff;
+    }
 
-        .form-control-adm {
-            width: 100%;
-            padding: .62rem .9rem;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            font-size: .9rem;
-            background: #f9fafb;
-        }
+    select.form-control-adm {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%236b7280' d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: left .75rem center;
+        padding-left: 2rem;
+    }
 
-            .form-control-adm:focus {
-                border-color: var(--navy);
-                box-shadow: 0 0 0 3px rgba(26,58,92,.1);
-                background: #fff;
-                outline: none;
-            }
-
-        .form-card-footer {
-            padding: 1.1rem 1.5rem;
-            border-top: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            gap: .75rem;
-        }
-
-        .btn-save {
-            display: inline-flex;
-            align-items: center;
-            gap: .4rem;
-            background: var(--navy);
-            color: #fff;
-            padding: .58rem 1.4rem;
-            border-radius: 9px;
-            font-size: .875rem;
-            font-weight: 600;
-            border: none;
-            cursor: pointer;
-        }
-
-        .btn-cancel {
-            display: inline-flex;
-            align-items: center;
-            gap: .4rem;
-            color: #6b7280;
-            text-decoration: none;
-            font-size: .875rem;
-            padding: .58rem 1.1rem;
-            border-radius: 9px;
-            border: 1px solid var(--border);
-        }
-    </style>
+    .form-card-footer {
+        padding: 1.1rem 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex; align-items: center; gap: .75rem;
+    }
+    .btn-save {
+        display: inline-flex; align-items: center; gap: .4rem;
+        background: var(--navy); color: #fff;
+        padding: .58rem 1.4rem; border-radius: 9px;
+        font-size: .875rem; font-weight: 600;
+        border: none; cursor: pointer;
+        transition: background .2s;
+    }
+    .btn-save:hover { background: #234d7a; }
+    .btn-cancel {
+        display: inline-flex; align-items: center; gap: .4rem;
+        color: #6b7280; text-decoration: none; font-size: .875rem;
+        padding: .58rem 1.1rem; border-radius: 9px;
+        border: 1px solid var(--border); background: transparent;
+        transition: all .15s;
+    }
+    .btn-cancel:hover { background: var(--surface); color: var(--navy); }
+</style>
 }
 
 <div class="adm-page-header">
@@ -199,7 +182,14 @@
                         <div class="form-group">
                             <label class="form-label">العام الدراسي <span>*</span></label>
                             <select asp-for="Year" class="form-control-adm" required>
-                                <option value="">— اختر العام الدراسي —</option>
+                                @if (Model.Year == AcademicYearHelper.LegacyUnassignedYear)
+                                {
+                                    <option value="0">2025–2026 (سجل سابق غير مُوحّد)</option>
+                                }
+                                else
+                                {
+                                    <option value="">— اختر العام الدراسي —</option>
+                                }
                                 @foreach (var y in academicYears)
                                 {
                                     <option value="@y">@AcademicYearHelper.Format(y)</option>
@@ -224,7 +214,7 @@
                 <div class="form-group">
                     <label class="form-label">
                         الدرجة <span>*</span>
-                        <span id="scoreHint" style="font-weight:400;color:#6b7280;font-size:.78rem"></span>
+                        <span id="scoreHint" style="font-weight:400;color:#6b7280;font-size:.75rem"></span>
                     </label>
                     <input asp-for="Score" id="scoreInput" type="number" step="0.5" min="0"
                            class="form-control-adm" required />

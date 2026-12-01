@@ -1,12 +1,10 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PopeShenoudaSeminary.Data;
-using PopeShenoudaSeminary.Filters;
 using PopeShenoudaSeminary.Models;
 
 namespace PopeShenoudaSeminary.Controllers
 {
-    [SessionAuthorize("Admin")]
     public class BooksController : Controller
     {
         private readonly AppDbContext _context;
@@ -32,32 +30,21 @@ namespace PopeShenoudaSeminary.Controllers
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(IFormFile file, Book book)
         {
-            if (file == null || file.Length == 0)
-            {
-                ModelState.AddModelError(string.Empty, "يرجى اختيار ملف الكتاب.");
-                ViewBag.Grades = _context.Grades.ToList();
-                return View(book);
-            }
-
-            var safeFileName = Path.GetFileName(file.FileName);
-            var folder = Path.Combine("wwwroot", "books");
-            Directory.CreateDirectory(folder);
-            var path = Path.Combine(folder, safeFileName);
+            var path = Path.Combine("wwwroot/books", file.FileName);
 
             using (var stream = new FileStream(path, FileMode.Create))
             {
                 await file.CopyToAsync(stream);
             }
 
-            book.FilePath = "/books/" + safeFileName;
+            book.FilePath = "/books/" + file.FileName;
 
             _context.Books.Add(book);
-            await _context.SaveChangesAsync();
+            _context.SaveChanges();
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index");
         }
     }
 }

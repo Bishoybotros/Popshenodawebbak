@@ -1,61 +1,67 @@
 <style>
     :root {
-        --primary: #33210d;
-        --primary-container: #4B3621;
-        --sidebar-end: #6F4E37;
-        --secondary: #79573f;
-        --latte: #D7B899;
+        --primary: #5C4033;
+        --primary-container: #6F4E37;
+        --sidebar-end: #4A3327;
+        --secondary: #5C4033;
         --gold: #C69C6D;
-        --surface: #FFF8F1;
-        --surface-low: #F9F3EC;
-        --surface-high: #EDE7E0;
-        --surface-card: #FFFFFF;
-        --text: #1D1B17;
-        --text-muted: #4E453D;
-        --outline: #80756C;
-        --border: #D2C4BA;
-        --radius: 12px;
-        --shadow: 0 4px 20px rgba(75,54,33,.08);
+        --surface-low: #FAF6F0;
+        --surface-high: #EFE6DA;
+        --surface-card: #FFFDF9;
+        --text: #3E2C22;
+        --text-muted: #7C6553;
+        --border: #E6D8C9;
+        --radius: 14px;
     }
 
-    body { background: var(--surface); color: var(--text); }
-    .import-page { min-height: calc(100vh - 100px); padding: 2rem 0 4rem; }
-    .import-page-header { margin-bottom: 2rem; }
-    .import-page-header h1 { color: var(--primary); font-size: 2rem; font-weight: 700; margin-bottom: .5rem; }
-    .import-page-header p { color: var(--text-muted); font-size: .9rem; margin: 0; }
-    .import-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 1.5rem; align-items: start; }
-    .import-card { background: var(--surface-card); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden; }
-    .import-card-header { padding: 1rem 1.25rem; background: var(--surface-high); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: .65rem; }
-    .import-card-header .icon { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: rgba(198,156,109,.18); color: var(--secondary); font-size: 1.1rem; }
-    .import-card-header h3 { margin: 0; color: var(--primary); font-size: 1rem; font-weight: 600; }
-    .import-card-body { padding: 1.5rem; }
+    .import-page { padding: 2rem 0 4rem; background: #F5EFE6; min-height: 85vh; }
+    .import-page-header { margin-bottom: 1.75rem; }
+    .import-page-header h1 { color: var(--primary); font-weight: 800; font-size: 1.8rem; }
+    .import-page-header p { color: var(--text-muted); margin: 0; }
+    .import-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; align-items: start; }
+    .import-card {
+        background: var(--surface-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: 0 4px 18px rgba(92,64,51,.08);
+        overflow: hidden;
+    }
+    .import-card-header {
+        padding: 1.15rem 1.4rem;
+        border-bottom: 1px solid var(--border);
+        display: flex; align-items: center; gap: .75rem;
+        background: var(--surface-low);
+    }
+    .import-card-header .icon {
+        width: 40px; height: 40px; border-radius: 10px;
+        background: var(--surface-high); color: var(--primary);
+        display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+    }
+    .import-card-header h3 { margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--primary); }
+    .import-card-body { padding: 1.4rem; }
     .upload-zone {
-        border: 2px dashed var(--outline); border-radius: 12px; min-height: 300px;
-        padding: 2rem; display: flex; flex-direction: column; align-items: center;
+        border: 2px dashed var(--border); border-radius: 12px; min-height: 220px;
+        padding: 1.5rem; display: flex; flex-direction: column; align-items: center;
         justify-content: center; text-align: center; background: var(--surface-card);
         cursor: pointer; transition: all .3s ease;
     }
-    .upload-zone:hover, .upload-zone.dragover { border-color: var(--gold); background: rgba(198,156,109,.08); }
+    .upload-zone:hover, .upload-zone.dragover { border-color: var(--gold); background: rgba(198,156,109,.06); }
     .upload-icon {
-        width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center;
+        width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center;
         justify-content: center; background: var(--surface-high); color: var(--gold);
-        font-size: 2.5rem; margin-bottom: 1rem;
+        font-size: 2.2rem; margin-bottom: .9rem;
     }
-    .upload-title { color: var(--primary); font-size: 1.1rem; font-weight: 600; margin-bottom: .4rem; }
-    .upload-description { color: var(--text-muted); font-size: .85rem; margin-bottom: 1.25rem; }
-    .file-input-wrapper { width: 100%; }
-    .file-input { width: 100%; padding: .75rem 1rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-low); color: var(--text); }
+    .upload-title { color: var(--primary); font-size: 1.05rem; font-weight: 600; margin-bottom: .3rem; }
+    .upload-description { color: var(--text-muted); font-size: .84rem; margin-bottom: 1rem; }
+    .file-input { width: 100%; padding: .7rem 1rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-low); color: var(--text); }
     .format-note {
         background: var(--surface-low); border: 1px solid rgba(215,184,153,.45);
         border-radius: 10px; padding: 1rem 1.1rem; margin-bottom: 1.25rem;
         color: var(--text-muted); font-size: .85rem; line-height: 1.8;
     }
-    .format-note strong { color: var(--primary); }
-    .format-note hr { border: 0; border-top: 1px solid var(--border); margin: .9rem 0; }
-    .example-table { background: white; border-color: var(--border); margin-top: .5rem; }
-    .example-table th { background: var(--surface-high); color: var(--primary); font-size: .8rem; font-weight: 600; border-color: var(--border); }
-    .example-table td { font-size: .8rem; color: var(--text-muted); border-color: var(--border); }
-    .import-actions { display: flex; gap: .75rem; margin-top: 1.25rem; }
+    .example-table th { background: var(--surface-high); color: var(--primary); font-size: .8rem; }
+    .example-table td { font-size: .8rem; color: var(--text-muted); }
+    .import-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
     .btn-import {
         background: var(--primary-container); color: white; border: none; border-radius: 8px;
         padding: .7rem 1.4rem; font-size: .9rem; font-weight: 600; cursor: pointer;
@@ -65,16 +71,11 @@
         background: transparent; color: var(--secondary); border: 1px solid var(--border);
         border-radius: 8px; padding: .7rem 1.4rem; font-size: .9rem; font-weight: 600; text-decoration: none;
     }
-    .btn-back:hover { background: var(--surface-high); color: var(--primary); }
     .info-card { background: var(--surface-low); border: 1px solid rgba(215,184,153,.45); border-radius: var(--radius); padding: 1.25rem; }
     .info-title { display: flex; align-items: center; gap: .5rem; color: var(--primary); font-size: 1rem; font-weight: 600; margin-bottom: 1rem; }
-    .info-title i { color: var(--gold); }
     .info-list { padding-right: 1.1rem; margin: 0; color: var(--text-muted); font-size: .82rem; line-height: 1.9; }
-    .info-list li { margin-bottom: .4rem; }
-    .excel-info { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border); text-align: center; }
-    .excel-info i { color: #217346; font-size: 2.5rem; }
-    .excel-info strong { display: block; margin-top: .5rem; color: var(--primary); font-size: .9rem; }
-    .excel-info span { display: block; color: var(--text-muted); font-size: .75rem; margin-top: .2rem; }
+    .conflict-box { border: 2px solid #dc2626; border-radius: 12px; background: #fff5f5; padding: 1.1rem; margin-bottom: 1.25rem; }
+    .conflict-group-card { background: #fff; border: 1px solid #fecaca; border-radius: 10px; padding: .9rem 1rem; margin-top: .75rem; }
     @media (max-width: 991px) { .import-grid { grid-template-columns: 1fr; } }
 </style>
 
@@ -82,7 +83,7 @@
     <div class="container">
         <div class="import-page-header">
             <h1>استيراد بيانات Excel</h1>
-            <p>قم برفع ملف Excel لإضافة درجات الطلاب إلى قاعدة بيانات الكلية.</p>
+            <p>قم برفع ملف Excel لمعاينة الدرجات وفحص التكرارات قبل اعتمادها في قاعدة البيانات.</p>
         </div>
 
         <% if (flash) { %>
@@ -91,100 +92,256 @@
             </div>
         <% } %>
 
-        <div class="import-grid">
-            <div class="import-card">
-                <div class="import-card-header">
-                    <div class="icon"><i class="bi bi-upload"></i></div>
-                    <h3>استيراد الدرجات</h3>
-                </div>
+        <% if (errors && errors.length > 0) { %>
+            <div class="alert alert-danger mb-4">
+                <strong><i class="bi bi-exclamation-triangle-fill me-1"></i> ملاحظات وأخطاء الفحص:</strong>
+                <ul class="mb-0 mt-2">
+                    <% errors.forEach(err => { %>
+                        <li><%= err %></li>
+                    <% }); %>
+                </ul>
+            </div>
+        <% } %>
 
-                <div class="import-card-body">
-                    <div class="format-note">
-                        يرجى رفع ملف Excel بصيغة <strong>.xlsx</strong>
-                        <hr />
-                        <strong>تنسيق الملف المطلوب:</strong><br />
-                        العمود الأول = كود الطالب<br />
-                        العمود الثاني = اسم المادة<br />
-                        العمود الثالث = الدرجة
-                        <hr />
-                        <strong>مثال:</strong>
-                        <div class="table-responsive mt-2">
-                            <table class="table table-sm table-bordered text-center mb-0 example-table">
-                                <thead>
-                                    <tr>
-                                        <th>كود الطالب</th>
-                                        <th>اسم المادة</th>
-                                        <th>الدرجة</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>741</td>
-                                        <td>مقدمات عهد جديد</td>
-                                        <td>35</td>
-                                    </tr>
-                                    <tr>
-                                        <td>741</td>
-                                        <td>ل. عقيدي</td>
-                                        <td>85</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
+        <div class="import-grid">
+            <div>
+                <!-- STEP 1: UPLOAD & SETTINGS -->
+                <div class="import-card mb-4">
+                    <div class="import-card-header">
+                        <div class="icon"><i class="bi bi-upload"></i></div>
+                        <h3>الخطوة 1: اختيار العام الدراسي والدور وملف Excel</h3>
                     </div>
 
-                    <form action="/Import/ImportGrades" method="post" enctype="multipart/form-data">
-                        <div class="upload-zone" id="dropzone">
-                            <div class="upload-icon"><i class="bi bi-cloud-arrow-up"></i></div>
-                            <div class="upload-title">اسحب وأفلت ملف Excel هنا</div>
-                            <div class="upload-description">
-                                أو اختر الملف من جهازك<br />
-                                <small>الصيغة المدعومة: .xlsx</small>
+                    <div class="import-card-body">
+                        <div class="format-note">
+                            يرجى رفع ملف Excel بصيغة <strong>.xlsx</strong><hr />
+                            <strong>تنسيق الأعمدة:</strong>
+                            العمود الأول = كود الطالب | العمود الثاني = اسم المادة | العمود الثالث = الدرجة
+                            <div class="table-responsive mt-2">
+                                <table class="table table-sm table-bordered text-center mb-0 example-table">
+                                    <thead>
+                                        <tr>
+                                            <th>كود الطالب</th>
+                                            <th>اسم المادة</th>
+                                            <th>الدرجة</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>741</td><td>مقدمات عهد جديد</td><td>35</td></tr>
+                                        <tr><td>741</td><td>لغة قبطية</td><td>74</td></tr>
+                                    </tbody>
+                                </table>
                             </div>
-                            <div class="file-input-wrapper">
+                        </div>
+
+                        <form action="/Import/ImportGrades" method="post" enctype="multipart/form-data">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold" style="color:var(--primary)">العام الدراسي <span class="text-danger">*</span></label>
+                                    <select name="academicYear" class="form-select" required>
+                                        <option value="">— اختر العام الدراسي —</option>
+                                        <% availableYears.forEach(y => { %>
+                                            <option value="<%= y %>" <%= selectedYear === y ? 'selected' : '' %>>
+                                                <%= academicHelper.formatAcademicYear(y) %>
+                                            </option>
+                                        <% }); %>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold" style="color:var(--primary)">الدور الامتحاني <span class="text-danger">*</span></label>
+                                    <select name="round" class="form-select" required>
+                                        <option value="1" <%= selectedRound === 1 ? 'selected' : '' %>>الدور الأول (منشور تلقائياً)</option>
+                                        <option value="2" <%= selectedRound === 2 ? 'selected' : '' %>>الدور الثاني (مسودة حتى النشر)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="upload-zone" id="dropzone">
+                                <div class="upload-icon"><i class="bi bi-cloud-arrow-up"></i></div>
+                                <div class="upload-title">اسحب وأفلت ملف Excel هنا</div>
+                                <div class="upload-description">أو اختر الملف من جهازك (صيغة .xlsx فقط)</div>
                                 <input type="file" name="file" id="fileInput" class="file-input" accept=".xlsx" required />
                             </div>
-                        </div>
 
-                        <div class="import-actions">
-                            <button type="submit" class="btn-import">
-                                <i class="bi bi-upload"></i>
-                                رفع الملف
-                            </button>
-                            <a href="/Admin/Dashboard" class="btn-back">
-                                <i class="bi bi-arrow-right"></i>
-                                العودة للوحة التحكم
-                            </a>
-                        </div>
-                    </form>
-
-                    <div class="preloader">
-                        <span>LOADING</span>
-                        <span class="loader"></span>
+                            <div class="import-actions">
+                                <button type="submit" class="btn-import">
+                                    <i class="bi bi-search"></i> فحص ومعاينة الملف
+                                </button>
+                                <a href="/Admin/AllStudentsGrades" class="btn-back">
+                                    <i class="bi bi-arrow-right"></i> العودة لقائمة الدرجات
+                                </a>
+                            </div>
+                        </form>
                     </div>
+                </div>
+
+                <!-- STEP 2: PREVIEW & CONFLICT RESOLUTION -->
+                <% if (hasPreview) { %>
+                    <div class="import-card" id="previewSection">
+                        <div class="import-card-header">
+                            <div class="icon"><i class="bi bi-list-check"></i></div>
+                            <h3>
+                                الخطوة 2: معاينة قبل الحفظ —
+                                <%= academicHelper.formatRound(selectedRound) %>
+                                (<%= academicHelper.formatAcademicYear(selectedYear || 0) %>)
+                            </h3>
+                        </div>
+
+                        <div class="import-card-body">
+                            <div class="row g-2 mb-3 text-center">
+                                <div class="col-3">
+                                    <div class="p-2 border rounded bg-light">
+                                        <div class="fw-bold fs-5"><%= totalValidRows %></div>
+                                        <div class="small text-muted">صفوف صالحة</div>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="p-2 border rounded bg-light">
+                                        <div class="fw-bold fs-5 text-success"><%= newRecordsCount %></div>
+                                        <div class="small text-muted">إضافة جديدة</div>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="p-2 border rounded bg-light">
+                                        <div class="fw-bold fs-5 text-primary"><%= updateRecordsCount %></div>
+                                        <div class="small text-muted">تحديث بنفس الدور</div>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="p-2 border rounded bg-light">
+                                        <div class="fw-bold fs-5 text-danger"><%= duplicateGroups.length %></div>
+                                        <div class="small text-muted">تكرارات داخل الملف</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <% if (selectedRound === 2) { %>
+                                <div class="alert alert-warning py-2 small">
+                                    <i class="bi bi-shield-check me-1"></i>
+                                    استيراد <strong>الدور الثاني</strong> لن يعدّل أو يستبدل درجات <strong>الدور الأول</strong> الحالية، وسيُحفظ كمسودة غير ظاهرة للطلاب حتى يتم نشره.
+                                </div>
+                            <% } %>
+
+                            <form action="/Import/ConfirmImport" method="post">
+                                <input type="hidden" name="importToken" value="<%= importToken %>" />
+
+                                <% if (duplicateGroups && duplicateGroups.length > 0) { %>
+                                    <div class="conflict-box">
+                                        <h6 class="text-danger fw-bold mb-1">
+                                            <i class="bi bi-exclamation-octagon-fill me-1"></i>
+                                            تم اكتشاف <%= duplicateGroups.length %> حالة تكرار داخل ملف Excel
+                                        </h6>
+                                        <p class="small text-muted mb-2">
+                                            يرجى تحديد الصف المطلوب اعتماده لكل طالب ومادة مكررة، أو اختيار تخطيها، أو تصحيح الملف وإعادة رفعه. لن يتم الكتابة تلقائياً بشكل عشوائي.
+                                        </p>
+
+                                        <% duplicateGroups.forEach(grp => { %>
+                                            <div class="conflict-group-card">
+                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                    <strong><%= grp.studentName %> (<%= grp.studentCode %>) — <%= grp.subjectName %></strong>
+                                                    <span class="badge bg-secondary"><%= grp.gradeName %></span>
+                                                </div>
+                                                <% if (grp.existingSameRoundScore !== null && grp.existingSameRoundScore !== undefined) { %>
+                                                    <div class="small text-muted mb-2">
+                                                        الدرجة المسجلة حالياً بنفس الدور في قاعدة البيانات: <strong><%= grp.existingSameRoundScore %></strong>
+                                                    </div>
+                                                <% } %>
+                                                <div class="d-flex flex-column gap-1">
+                                                    <% grp.conflictingRows.forEach(row => { %>
+                                                        <label class="form-check-label d-flex align-items-center gap-2">
+                                                            <input type="radio" class="form-check-input"
+                                                                   name="resolutions[<%= grp.conflictKey %>]"
+                                                                   value="<%= row.rowNumber %>"
+                                                                   <%= grp.selectedRowNumber === row.rowNumber ? 'checked' : '' %>
+                                                                   required />
+                                                            <span>اعتماد الصف رقم <strong><%= row.rowNumber %></strong> (الدرجة: <strong><%= row.score %> / <%= row.maxScore %></strong>)</span>
+                                                        </label>
+                                                    <% }); %>
+                                                    <label class="form-check-label d-flex align-items-center gap-2 text-danger">
+                                                        <input type="radio" class="form-check-input"
+                                                               name="resolutions[<%= grp.conflictKey %>]"
+                                                               value="0"
+                                                               <%= grp.selectedRowNumber === 0 ? 'checked' : '' %>
+                                                               required />
+                                                        <span>تخطي هذا التكرار وعدم حفظه</span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        <% }); %>
+                                    </div>
+                                <% } %>
+
+                                <% if (uniqueRows && uniqueRows.length > 0) { %>
+                                    <div class="table-responsive" style="max-height:360px;overflow-y:auto;">
+                                        <table class="table table-sm table-bordered align-middle">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>صف Excel</th>
+                                                    <th>الكود</th>
+                                                    <th>الطالب</th>
+                                                    <th>المادة</th>
+                                                    <% if (selectedRound === 2) { %>
+                                                        <th>الدور الأول</th>
+                                                    <% } %>
+                                                    <th>الدرجة الجديدة</th>
+                                                    <th>الإجراء</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% uniqueRows.forEach(r => { %>
+                                                    <tr>
+                                                        <td><%= r.rowNumber %></td>
+                                                        <td><%= r.studentCode %></td>
+                                                        <td><%= r.studentName %></td>
+                                                        <td><%= r.subjectName %></td>
+                                                        <% if (selectedRound === 2) { %>
+                                                            <td><%= r.existingRound1Score !== null && r.existingRound1Score !== undefined ? r.existingRound1Score : '—' %></td>
+                                                        <% } %>
+                                                        <td><strong><%= r.score %> / <%= r.maxScore %></strong></td>
+                                                        <td>
+                                                            <% if (r.existingSameRoundScore !== null && r.existingSameRoundScore !== undefined) { %>
+                                                                <span class="badge bg-primary">تحديث (كانت <%= r.existingSameRoundScore %>)</span>
+                                                            <% } else { %>
+                                                                <span class="badge bg-success">إضافة جديدة</span>
+                                                            <% } %>
+                                                        </td>
+                                                    </tr>
+                                                <% }); %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                <% } %>
+
+                                <div class="import-actions">
+                                    <button type="submit" class="btn-import">
+                                        <i class="bi bi-check2-circle"></i> اعتماد وحفظ الدرجات النهائية
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                <% } %>
+
+                <div class="preloader">
+                    <span>LOADING</span>
+                    <span class="loader"></span>
                 </div>
             </div>
 
             <div>
                 <div class="info-card">
                     <div class="info-title">
-                        <i class="bi bi-info-circle-fill"></i>
+                        <i class="bi bi-info-circle-fill" style="color:var(--gold)"></i>
                         تعليمات هامة
                     </div>
                     <ul class="info-list">
-                        <li>يجب أن يحتوي الملف على بيانات الطلاب والدرجات.</li>
-                        <li>العمود الأول يجب أن يكون كود الطالب.</li>
-                        <li>العمود الثاني يجب أن يكون اسم المادة.</li>
-                        <li>العمود الثالث يجب أن يكون الدرجة.</li>
-                        <li>تأكد من أن أسماء المواد مطابقة للأسماء الموجودة في النظام.</li>
-                        <li>يجب أن تكون الدرجة رقمًا صحيحًا أو عشريًا.</li>
-                        <li>الملف المقبول هو بصيغة <strong>.xlsx</strong>.</li>
+                        <li>حدد <strong>العام الدراسي</strong> و<strong>الدور الامتحاني</strong> بوضوح قبل فحص الملف.</li>
+                        <li>العمود الأول = كود الطالب، الثاني = اسم المادة، الثالث = الدرجة.</li>
+                        <li>يتم التحقق من مطابقة المادة لفرقة الطالب وعدم تجاوز الدرجة العظمى للمادة.</li>
+                        <li>في حال وجود صفوف مكررة لنفس الطالب والمادة داخل الملف، يتم إيقاف الحفظ وعرضها للاختيار اليدوي أو التصحيح.</li>
+                        <li>استيراد الدور الثاني يحفظ درجات الدور الأول سليمة دون تعديل، ويحفظ درجات الدور الثاني كمسودة حتى اعتماد نشرها.</li>
                     </ul>
-                    <div class="excel-info">
-                        <i class="bi bi-file-earmark-excel-fill"></i>
-                        <strong>ملف Excel</strong>
-                        <span>XLSX فقط</span>
-                    </div>
                 </div>
             </div>
         </div>

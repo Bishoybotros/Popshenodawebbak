@@ -1,44 +1,46 @@
 <style>
     :root {
-        --navy: #1a3a5c; --surface: #f0f2f5; --card: #fff;
+        --navy: #1a3a5c; --gold: #b8933a; --surface: #f0f2f5; --card: #fff;
         --border: #e4e7ec; --radius: 12px; --shadow: 0 2px 12px rgba(26,58,92,.08);
     }
     .adm-page-header {
-        background: var(--card); border-bottom: 1px solid var(--border);
-        padding: 1.25rem 1.5rem; display: flex; align-items: center; gap: .75rem;
+        background: linear-gradient(135deg, var(--navy) 0%, #244e7a 100%);
+        color: #fff; padding: 1.5rem 2rem; display: flex; align-items: center; gap: 1rem;
     }
-    .adm-page-title { font-size: 1.1rem; font-weight: 700; color: var(--navy); margin: 0; }
-    .adm-page-sub { font-size: .8rem; color: #6b7280; margin-top: .15rem; }
+    .adm-page-title { font-size: 1.35rem; font-weight: 700; margin: 0; }
+    .adm-page-sub { font-size: .82rem; color: rgba(255,255,255,.75); margin-top: .15rem; }
     .back-btn {
-        display: inline-flex; align-items: center; gap: .4rem;
-        color: #6b7280; text-decoration: none; font-size: .83rem;
-        padding: .4rem .75rem; border-radius: 8px;
-        border: 1px solid var(--border); background: var(--surface);
+        display: inline-flex; align-items: center; gap: .35rem;
+        color: rgba(255,255,255,.85); text-decoration: none; font-size: .85rem;
+        padding: .4rem .8rem; border-radius: 8px; background: rgba(255,255,255,.12);
     }
-    .adm-content { padding: 1.5rem; }
+    .back-btn:hover { color: #fff; background: rgba(255,255,255,.2); }
+    .adm-content { max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
     .form-card {
         background: var(--card); border: 1px solid var(--border);
-        border-radius: var(--radius); box-shadow: var(--shadow);
-        max-width: 540px; overflow: hidden;
+        border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
     }
     .form-card-header {
         padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--border);
-        display: flex; align-items: center; gap: .6rem;
+        display: flex; align-items: center; gap: .75rem; background: rgba(26,58,92,.03);
     }
     .form-card-icon {
-        width: 34px; height: 34px; border-radius: 8px;
-        background: rgba(26,58,92,.08); display: flex;
+        width: 36px; height: 36px; border-radius: 9px;
+        background: rgba(26,58,92,.1); display: flex;
         align-items: center; justify-content: center; color: var(--navy); font-size: 1rem;
     }
     .form-card-header h5 { font-size: .95rem; font-weight: 700; color: var(--navy); margin: 0; }
     .form-card-body { padding: 1.5rem; }
-    .form-group { margin-bottom: 1.25rem; }
-    .form-label { display: block; font-size: .8rem; font-weight: 700; color: var(--navy); margin-bottom: .45rem; }
+    .form-group { margin-bottom: 1.15rem; }
+    .form-label { display: block; font-size: .85rem; font-weight: 600; color: #1e2535; margin-bottom: .45rem; }
     .form-label span { color: #dc2626; }
     .form-control-adm {
-        display: block; width: 100%; padding: .6rem .9rem;
-        border: 1.5px solid var(--border); border-radius: 9px;
-        font-size: .88rem; color: #1e2535; background: var(--surface); outline: none;
+        display: block; width: 100%; padding: .62rem .9rem;
+        border: 1px solid var(--border); border-radius: 9px;
+        font-size: .9rem; color: #1e2535; background: #f9fafb; outline: none;
+    }
+    .form-control-adm:focus {
+        border-color: var(--navy); box-shadow: 0 0 0 3px rgba(26,58,92,.1); background: #fff;
     }
     .form-card-footer { padding: 1.1rem 1.5rem; border-top: 1px solid var(--border); display: flex; align-items: center; gap: .75rem; }
     .btn-save {
@@ -46,6 +48,7 @@
         background: var(--navy); color: #fff; padding: .58rem 1.4rem;
         border-radius: 9px; font-size: .875rem; font-weight: 600; border: none; cursor: pointer;
     }
+    .btn-save:hover { background: #234d7a; }
     .btn-cancel {
         display: inline-flex; align-items: center; gap: .4rem;
         color: #6b7280; text-decoration: none; font-size: .875rem;
@@ -59,7 +62,7 @@
     </a>
     <div>
         <h1 class="adm-page-title">تعديل درجة طالب</h1>
-        <div class="adm-page-sub">تعديل درجة الطالب في المادة الدراسية</div>
+        <div class="adm-page-sub">تحديث الدرجة أو الدور الامتحاني أو العام الدراسي أو حالة النشر</div>
     </div>
 </div>
 
@@ -72,15 +75,28 @@
 
         <form action="/Grades/EditStudentGrade/<%= gradeRecord.id %>" method="post">
             <input type="hidden" name="Id" value="<%= gradeRecord.id %>" />
+            <input type="hidden" name="isPublishedProvided" value="true" />
 
             <div class="form-card-body">
+                <% if (errors && errors.length > 0) { %>
+                    <div class="alert alert-danger mb-3">
+                        <ul class="mb-0">
+                            <% errors.forEach(err => { %>
+                                <li><%= err %></li>
+                            <% }); %>
+                        </ul>
+                    </div>
+                <% } %>
+
                 <div class="form-group">
                     <label class="form-label">الطالب <span>*</span></label>
-                    <select name="StudentId" class="form-control-adm" required>
+                    <select name="StudentId" id="studentSelect" class="form-control-adm" required>
                         <option value="">— اختر الطالب —</option>
                         <% students.forEach(stu => { %>
-                            <option value="<%= stu.id %>" <%= stu.id === gradeRecord.studentId ? 'selected' : '' %>>
-                                <%= stu.fullName %>
+                            <option value="<%= stu.id %>"
+                                    data-gradeid="<%= stu.gradeId || 0 %>"
+                                    <%= stu.id === Number(gradeRecord.studentId) ? 'selected' : '' %>>
+                                <%= stu.fullName %> (<%= stu.code %> — <%= stu.grade ? stu.grade.name : 'بدون فرقة' %>)
                             </option>
                         <% }); %>
                     </select>
@@ -88,22 +104,62 @@
 
                 <div class="form-group">
                     <label class="form-label">المادة الدراسية <span>*</span></label>
-                    <select name="SubjectId" class="form-control-adm" required>
+                    <select name="SubjectId" id="subjectSelect" class="form-control-adm" required>
                         <option value="">— اختر المادة —</option>
                         <% subjects.forEach(sub => { %>
-                            <option value="<%= sub.id %>" <%= sub.id === gradeRecord.subjectId ? 'selected' : '' %>>
-                                <%= sub.name %>
+                            <option value="<%= sub.id %>"
+                                    data-gradeid="<%= sub.gradeId %>"
+                                    data-maxscore="<%= sub.maxScore %>"
+                                    <%= sub.id === Number(gradeRecord.subjectId) ? 'selected' : '' %>>
+                                <%= sub.name %> — <%= sub.grade ? sub.grade.name : ('فرقة ' + sub.gradeId) %> (العظمى: <%= sub.maxScore %>)
                             </option>
                         <% }); %>
                     </select>
                 </div>
 
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">العام الدراسي <span>*</span></label>
+                            <select name="Year" class="form-control-adm" required>
+                                <option value="">— اختر العام الدراسي —</option>
+                                <% academicYears.forEach(y => { %>
+                                    <option value="<%= y %>" <%= y === Number(gradeRecord.year) ? 'selected' : '' %>>
+                                        <%= academicHelper.formatAcademicYear(y) %>
+                                    </option>
+                                <% }); %>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">الدور الامتحاني <span>*</span></label>
+                            <select name="Round" class="form-control-adm" required>
+                                <option value="1" <%= Number(gradeRecord.round) !== 2 ? 'selected' : '' %>>الدور الأول</option>
+                                <option value="2" <%= Number(gradeRecord.round) === 2 ? 'selected' : '' %>>الدور الثاني</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <label class="form-label">
                         الدرجة <span>*</span>
-                        <span style="font-weight:400;color:#6b7280;font-size:.75rem">(0 - 100)</span>
+                        <span id="scoreHint" style="font-weight:400;color:#6b7280;font-size:.78rem"></span>
                     </label>
-                    <input name="Score" type="number" min="0" max="100" value="<%= gradeRecord.score %>" class="form-control-adm" required />
+                    <input name="Score" id="scoreInput" type="number" step="0.5" min="0" value="<%= gradeRecord.score %>" class="form-control-adm" required />
+                </div>
+
+                <div class="form-group mb-0">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="isPublishedSwitch"
+                               name="IsPublished" value="true"
+                               <%= gradeRecord.isPublished ? 'checked' : '' %> />
+                        <label class="form-check-label fw-semibold" for="isPublishedSwitch">
+                            منشورة وظاهرة للطالب
+                        </label>
+                    </div>
                 </div>
             </div>
 
@@ -121,3 +177,29 @@
     <span>LOADING</span>
     <span class="loader"></span>
 </div>
+
+<script>
+    const studentSelect = document.getElementById('studentSelect');
+    const subjectSelect = document.getElementById('subjectSelect');
+    const scoreInput    = document.getElementById('scoreInput');
+    const scoreHint     = document.getElementById('scoreHint');
+
+    function syncSubjectsAndMax() {
+        const stuOpt = studentSelect.options[studentSelect.selectedIndex];
+        const stuGradeId = stuOpt ? stuOpt.dataset.gradeid : '';
+        Array.from(subjectSelect.options).forEach((opt, idx) => {
+            if (idx === 0) return;
+            const visible = !stuGradeId || stuGradeId === '0' || opt.dataset.gradeid === stuGradeId;
+            opt.hidden = !visible;
+        });
+
+        const subOpt = subjectSelect.options[subjectSelect.selectedIndex];
+        const max = subOpt && subOpt.dataset.maxscore ? subOpt.dataset.maxscore : 100;
+        scoreInput.max = max;
+        scoreHint.textContent = '(0 – ' + max + ')';
+    }
+
+    studentSelect.addEventListener('change', syncSubjectsAndMax);
+    subjectSelect.addEventListener('change', syncSubjectsAndMax);
+    syncSubjectsAndMax();
+</script>

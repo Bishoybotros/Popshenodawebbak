@@ -6,65 +6,59 @@
         --shadow: 0 2px 12px rgba(26,58,92,.08);
     }
     .adm-page-header {
-        background: var(--card);
-        border-bottom: 1px solid var(--border);
-        padding: 1.25rem 1.5rem;
-        display: flex; align-items: center; gap: .75rem;
+        background: linear-gradient(135deg, var(--navy) 0%, #244e7a 100%);
+        color: #fff;
+        padding: 1.5rem 2rem;
+        display: flex; align-items: center; gap: 1rem;
     }
-    .adm-page-title { font-size: 1.1rem; font-weight: 700; color: var(--navy); margin: 0; }
-    .adm-page-sub   { font-size: .8rem; color: #6b7280; margin-top: .15rem; }
+    .adm-page-title { font-size: 1.35rem; font-weight: 700; margin: 0; }
+    .adm-page-sub   { font-size: .82rem; color: rgba(255,255,255,.75); margin-top: .15rem; }
     .back-btn {
-        display: inline-flex; align-items: center; gap: .4rem;
-        color: #6b7280; text-decoration: none; font-size: .83rem;
-        padding: .4rem .75rem; border-radius: 8px;
-        border: 1px solid var(--border); background: var(--surface);
+        display: inline-flex; align-items: center; gap: .35rem;
+        color: rgba(255,255,255,.85); text-decoration: none; font-size: .85rem;
+        padding: .4rem .8rem; border-radius: 8px;
+        background: rgba(255,255,255,.12);
         transition: all .15s;
     }
-    .back-btn:hover { background: var(--border); color: var(--navy); }
-    .adm-content { padding: 1.5rem; }
+    .back-btn:hover { background: rgba(255,255,255,.2); color: #fff; }
+    .adm-content { max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
     .form-card {
         background: var(--card);
         border: 1px solid var(--border);
         border-radius: var(--radius);
         box-shadow: var(--shadow);
-        max-width: 540px;
         overflow: hidden;
     }
     .form-card-header {
         padding: 1.1rem 1.5rem;
         border-bottom: 1px solid var(--border);
-        display: flex; align-items: center; gap: .6rem;
+        display: flex; align-items: center; gap: .75rem;
+        background: rgba(26,58,92,.03);
     }
     .form-card-icon {
-        width: 34px; height: 34px; border-radius: 8px;
-        background: rgba(26,58,92,.08);
+        width: 36px; height: 36px; border-radius: 9px;
+        background: rgba(26,58,92,.1);
         display: flex; align-items: center; justify-content: center;
         color: var(--navy); font-size: 1rem;
     }
     .form-card-header h5 { font-size: .95rem; font-weight: 700; color: var(--navy); margin: 0; }
     .form-card-body { padding: 1.5rem; }
-    .form-group { margin-bottom: 1.25rem; }
+    .form-group { margin-bottom: 1.15rem; }
     .form-label {
-        display: block; font-size: .8rem; font-weight: 700;
-        color: var(--navy); margin-bottom: .45rem; letter-spacing: .02em;
+        display: block; font-size: .85rem; font-weight: 600;
+        color: #1e2535; margin-bottom: .45rem;
     }
-    .form-label span { color: #dc2626; margin-right: .2rem; }
+    .form-label span { color: #dc2626; }
     .form-control-adm {
-        display: block; width: 100%; padding: .6rem .9rem;
-        border: 1.5px solid var(--border); border-radius: 9px;
-        font-size: .88rem; color: #1e2535; background: var(--surface);
-        transition: border .2s, box-shadow .2s; outline: none; appearance: none;
+        display: block; width: 100%; padding: .62rem .9rem;
+        border: 1px solid var(--border); border-radius: 9px;
+        font-size: .9rem; color: #1e2535; background: #f9fafb;
+        transition: all .15s; outline: none;
     }
     .form-control-adm:focus {
         border-color: var(--navy);
         box-shadow: 0 0 0 3px rgba(26,58,92,.1);
         background: #fff;
-    }
-    select.form-control-adm {
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%236b7280' d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
-        background-repeat: no-repeat;
-        background-position: left .75rem center;
-        padding-left: 2rem;
     }
     .score-preview {
         margin-top: .6rem; background: var(--surface); border: 1px solid var(--border);
@@ -88,7 +82,7 @@
         display: inline-flex; align-items: center; gap: .4rem;
         color: #6b7280; text-decoration: none; font-size: .875rem;
         padding: .58rem 1.1rem; border-radius: 9px;
-        border: 1px solid var(--border); background: transparent; transition: all .15s;
+        border: 1px solid var(--border); background: transparent;
     }
     .btn-cancel:hover { background: var(--surface); color: var(--navy); }
     .validation-msg { font-size: .76rem; color: #dc2626; margin-top: .3rem; display: none; }
@@ -100,7 +94,7 @@
     </a>
     <div>
         <h1 class="adm-page-title">إضافة درجة طالب</h1>
-        <div class="adm-page-sub">تسجيل درجة جديدة لطالب في مادة معينة</div>
+        <div class="adm-page-sub">تسجيل درجة جديدة للدور الأول أو الدور الثاني مع تحديد العام الدراسي</div>
     </div>
 </div>
 
@@ -112,13 +106,29 @@
         </div>
 
         <form action="/Admin/AddStudentGrade" method="post" id="gradeForm">
+            <input type="hidden" name="publishImmediatelyProvided" value="true" />
+
             <div class="form-card-body">
+                <% if (errors && errors.length > 0) { %>
+                    <div class="alert alert-danger mb-3">
+                        <ul class="mb-0">
+                            <% errors.forEach(err => { %>
+                                <li><%= err %></li>
+                            <% }); %>
+                        </ul>
+                    </div>
+                <% } %>
+
                 <div class="form-group">
                     <label class="form-label">الطالب <span>*</span></label>
-                    <select name="StudentId" class="form-control-adm" required>
+                    <select name="StudentId" id="studentSelect" class="form-control-adm" required>
                         <option value="">— اختر الطالب —</option>
                         <% students.forEach(stu => { %>
-                            <option value="<%= stu.id %>"><%= stu.fullName %></option>
+                            <option value="<%= stu.id %>"
+                                    data-gradeid="<%= stu.gradeId || 0 %>"
+                                    <%= Number(formModel.StudentId) === stu.id ? 'selected' : '' %>>
+                                <%= stu.fullName %> (<%= stu.code %> — <%= stu.grade ? stu.grade.name : 'بدون فرقة' %>)
+                            </option>
                         <% }); %>
                     </select>
                     <div class="validation-msg" id="stuErr">يرجى اختيار الطالب</div>
@@ -126,30 +136,76 @@
 
                 <div class="form-group">
                     <label class="form-label">المادة الدراسية <span>*</span></label>
-                    <select name="SubjectId" class="form-control-adm" required>
+                    <select name="SubjectId" id="subjectSelect" class="form-control-adm" required>
                         <option value="">— اختر المادة —</option>
                         <% subjects.forEach(sub => { %>
-                            <option value="<%= sub.id %>"><%= sub.name %></option>
+                            <option value="<%= sub.id %>"
+                                    data-gradeid="<%= sub.gradeId %>"
+                                    data-maxscore="<%= sub.maxScore %>"
+                                    data-minscore="<%= sub.minScore %>"
+                                    <%= Number(formModel.SubjectId) === sub.id ? 'selected' : '' %>>
+                                <%= sub.name %> — <%= sub.grade ? sub.grade.name : ('فرقة ' + sub.gradeId) %> (العظمى: <%= sub.maxScore %>)
+                            </option>
                         <% }); %>
                     </select>
-                    <div class="validation-msg" id="subErr">يرجى اختيار المادة</div>
+                    <div class="validation-msg" id="subErr">يرجى اختيار المادة الدراسية المطابقة لفرقة الطالب</div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">العام الدراسي <span>*</span></label>
+                            <select name="Year" id="yearSelect" class="form-control-adm" required>
+                                <option value="">— اختر العام الدراسي —</option>
+                                <% academicYears.forEach(y => { %>
+                                    <option value="<%= y %>" <%= Number(formModel.Year) === y ? 'selected' : '' %>>
+                                        <%= academicHelper.formatAcademicYear(y) %>
+                                    </option>
+                                <% }); %>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">الدور الامتحاني <span>*</span></label>
+                            <select name="Round" id="roundSelect" class="form-control-adm" required>
+                                <option value="1" <%= Number(formModel.Round) !== 2 ? 'selected' : '' %>>الدور الأول</option>
+                                <option value="2" <%= Number(formModel.Round) === 2 ? 'selected' : '' %>>الدور الثاني</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label">
                         الدرجة <span>*</span>
-                        <span style="font-weight:400;color:#6b7280;font-size:.75rem">(0 – 100)</span>
+                        <span id="scoreRangeHint" style="font-weight:400;color:#6b7280;font-size:.78rem">(الحد الأقصى حسب المادة)</span>
                     </label>
                     <input type="number" name="Score" id="scoreInput"
-                           min="0" max="100" placeholder="أدخل الدرجة"
+                           step="0.5" min="0" value="<%= formModel.Score %>" placeholder="أدخل الدرجة"
                            class="form-control-adm" required />
-                    <div class="validation-msg" id="scoreErr">يرجى إدخال درجة صحيحة بين 0 و 100</div>
+                    <div class="validation-msg" id="scoreErr">يرجى إدخال درجة صالحة ضمن حدود المادة</div>
 
                     <div class="score-preview" id="scorePreview" style="display:none">
                         <div class="score-bar-bg">
                             <div class="score-bar-fill" id="scoreBarFill"></div>
                         </div>
                         <span class="score-pill" id="scorePill"></span>
+                    </div>
+                </div>
+
+                <div class="form-group mb-0">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="publishCheckbox"
+                               name="publishImmediately" value="true"
+                               <%= formModel.IsPublished ? 'checked' : '' %> />
+                        <label class="form-check-label fw-semibold" for="publishCheckbox">
+                            نشر النتيجة للطلاب فوراً
+                        </label>
+                        <div class="form-text text-muted">
+                            نتائج الدور الأول تكون منشورة افتراضياً، بينما تُحفظ نتائج الدور الثاني كمسودة غير ظاهرة للطلاب حتى اعتماد نشرها.
+                        </div>
                     </div>
                 </div>
             </div>
@@ -170,46 +226,95 @@
 </div>
 
 <script>
-    const scoreInput = document.getElementById('scoreInput');
-    const scorePreview = document.getElementById('scorePreview');
-    const barFill = document.getElementById('scoreBarFill');
-    const pill = document.getElementById('scorePill');
+    const studentSelect = document.getElementById('studentSelect');
+    const subjectSelect = document.getElementById('subjectSelect');
+    const roundSelect   = document.getElementById('roundSelect');
+    const publishBox    = document.getElementById('publishCheckbox');
+    const scoreInput    = document.getElementById('scoreInput');
+    const scorePreview  = document.getElementById('scorePreview');
+    const barFill       = document.getElementById('scoreBarFill');
+    const pill          = document.getElementById('scorePill');
+    const scoreHint     = document.getElementById('scoreRangeHint');
 
-    function getGrade(s) {
-        if (s >= 85) return { label: 'ممتاز', color: '#16803c', bg: 'rgba(22,128,60,.12)' };
-        if (s >= 75) return { label: 'جيد جداً', color: '#2563eb', bg: 'rgba(37,99,235,.1)' };
-        if (s >= 60) return { label: 'جيد', color: '#92400e', bg: 'rgba(184,147,58,.15)' };
-        if (s >= 50) return { label: 'مقبول', color: '#7c2d12', bg: 'rgba(124,45,18,.1)' };
-        return { label: 'راسب', color: '#dc2626', bg: 'rgba(220,38,38,.1)' };
+    function filterSubjectsByStudent() {
+        const stuOpt = studentSelect.options[studentSelect.selectedIndex];
+        const stuGradeId = stuOpt ? stuOpt.dataset.gradeid : '';
+        Array.from(subjectSelect.options).forEach((opt, idx) => {
+            if (idx === 0) return;
+            const visible = !stuGradeId || stuGradeId === '0' || opt.dataset.gradeid === stuGradeId;
+            opt.hidden = !visible;
+            if (!visible && opt.selected) {
+                subjectSelect.value = '';
+            }
+        });
+        updatePreview();
     }
 
-    scoreInput.addEventListener('input', () => {
-        const val = parseInt(scoreInput.value);
+    function getSelectedLimits() {
+        const opt = subjectSelect.options[subjectSelect.selectedIndex];
+        const max = opt && opt.dataset.maxscore ? parseFloat(opt.dataset.maxscore) : 100;
+        const min = opt && opt.dataset.minscore ? parseFloat(opt.dataset.minscore) : 50;
+        return { max, min };
+    }
+
+    function getAppreciation(score, max, min, round) {
+        if (score < min) {
+            return round === 2
+                ? { label: 'راسب', color: '#dc2626', bg: 'rgba(220,38,38,.1)' }
+                : { label: 'دور ثانٍ', color: '#dc2626', bg: 'rgba(220,38,38,.1)' };
+        }
+        const pct = max > 0 ? (score / max) * 100 : 0;
+        if (pct >= 85) return { label: 'ممتاز', color: '#16803c', bg: 'rgba(22,128,60,.12)' };
+        if (pct >= 75) return { label: 'جيد جداً', color: '#2563eb', bg: 'rgba(37,99,235,.1)' };
+        if (pct >= 60) return { label: 'جيد', color: '#92400e', bg: 'rgba(184,147,58,.15)' };
+        return { label: 'مقبول', color: '#7c2d12', bg: 'rgba(124,45,18,.1)' };
+    }
+
+    function updatePreview() {
+        const { max, min } = getSelectedLimits();
+        scoreInput.max = max;
+        scoreHint.textContent = '(0 – ' + max + ' | الصغرى للنجاح: ' + min + ')';
+
+        const val = parseFloat(scoreInput.value);
         if (isNaN(val) || scoreInput.value === '') {
             scorePreview.style.display = 'none';
             return;
         }
-        const clamped = Math.min(Math.max(val, 0), 100);
-        const g = getGrade(clamped);
-        barFill.style.width = clamped + '%';
+
+        const pct = max > 0 ? Math.min(Math.max((val / max) * 100, 0), 100) : 0;
+        const round = parseInt(roundSelect.value, 10) || 1;
+        const g = getAppreciation(val, max, min, round);
+        barFill.style.width = pct + '%';
         barFill.style.background = g.color;
         pill.textContent = g.label;
         pill.style.color = g.color;
         pill.style.background = g.bg;
         scorePreview.style.display = 'flex';
+    }
+
+    studentSelect.addEventListener('change', filterSubjectsByStudent);
+    subjectSelect.addEventListener('change', updatePreview);
+    scoreInput.addEventListener('input', updatePreview);
+    roundSelect.addEventListener('change', function () {
+        publishBox.checked = (this.value !== '2');
+        updatePreview();
     });
 
     document.getElementById('gradeForm').addEventListener('submit', function(e) {
-        const stuSel = this.querySelector('[name="StudentId"]');
-        const subSel = this.querySelector('[name="SubjectId"]');
-        const scoreVal = parseInt(scoreInput.value);
+        const { max } = getSelectedLimits();
+        const scoreVal = parseFloat(scoreInput.value);
+        const badStu = !studentSelect.value;
+        const badSub = !subjectSelect.value;
+        const badScore = isNaN(scoreVal) || scoreVal < 0 || scoreVal > max;
 
-        document.getElementById('stuErr').style.display = (!stuSel.value) ? 'block' : 'none';
-        document.getElementById('subErr').style.display = (!subSel.value) ? 'block' : 'none';
-        document.getElementById('scoreErr').style.display = (isNaN(scoreVal) || scoreVal < 0 || scoreVal > 100) ? 'block' : 'none';
+        document.getElementById('stuErr').style.display = badStu ? 'block' : 'none';
+        document.getElementById('subErr').style.display = badSub ? 'block' : 'none';
+        document.getElementById('scoreErr').style.display = badScore ? 'block' : 'none';
 
-        if (!stuSel.value || !subSel.value || isNaN(scoreVal) || scoreVal < 0 || scoreVal > 100) {
+        if (badStu || badSub || badScore) {
             e.preventDefault();
         }
     });
+
+    filterSubjectsByStudent();
 </script>

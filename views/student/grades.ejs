@@ -21,25 +21,80 @@
     }
 
     .page-header h1 { color: #fff; font-size: 1.5rem; font-weight: 700; margin: 0; }
-    .page-header p { color: rgba(255,255,255,.6); font-size: .85rem; margin: .3rem 0 0; }
+    .page-header p { color: rgba(255,255,255,.72); font-size: .88rem; margin: .35rem 0 0; }
 
-    .back-link { color: rgba(255,255,255,.7); font-size: .83rem; text-decoration: none; }
+    .back-link { color: rgba(255,255,255,.78); font-size: .83rem; text-decoration: none; }
     .back-link:hover { color: #fff; }
+
+    .year-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        background: rgba(198,156,109,.22);
+        color: #F5EFE6;
+        border: 1px solid rgba(198,156,109,.45);
+        padding: .3rem .85rem;
+        border-radius: 99px;
+        font-size: .82rem;
+        font-weight: 600;
+    }
+
+    .section-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: .75rem;
+        margin-bottom: 1rem;
+        padding: .85rem 1.25rem;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-right: 4px solid var(--navy);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+    }
+
+    .section-banner.round-two {
+        border-right-color: var(--gold);
+        background: linear-gradient(90deg, #FFFDF9 0%, #FAF3E8 100%);
+    }
+
+    .section-banner h2 {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--text-main);
+    }
+
+    .round-tag {
+        font-size: .78rem;
+        font-weight: 700;
+        padding: .28rem .8rem;
+        border-radius: 20px;
+        background: rgba(92,64,51,.1);
+        color: var(--navy);
+    }
+
+    .round-tag.round-two-tag {
+        background: rgba(198,156,109,.22);
+        color: #6F4E37;
+    }
 
     .grades-card, .summary-box {
         background: var(--card);
         border: 1px solid var(--border);
+        border-radius: var(--radius);
         box-shadow: var(--shadow);
     }
 
+    .grades-card { overflow: hidden; }
     .grades-table { margin: 0; }
     .grades-table thead th {
         background: rgba(92,64,51,.06);
         color: var(--navy);
         font-size: .78rem;
         font-weight: 700;
-        letter-spacing: .06em;
-        text-transform: uppercase;
+        letter-spacing: .04em;
         border-bottom: 2px solid var(--border);
         padding: .85rem 1.25rem;
     }
@@ -52,7 +107,7 @@
     }
 
     .grades-table tbody tr:last-child td { border-bottom: none; }
-    .grades-table tbody tr:hover { background: rgba(26,58,92,.025); }
+    .grades-table tbody tr:hover { background: rgba(92,64,51,.03); }
     .subject-name { font-weight: 600; color: #1e2535; }
 
     .score-pill {
@@ -74,11 +129,7 @@
     .mini-bar { height: 100%; border-radius: 99px; }
 
     .summary-box {
-        background: #fff;
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
         padding: 1.25rem;
-        box-shadow: var(--shadow);
         text-align: center;
     }
 
@@ -87,12 +138,29 @@
 </style>
 
 <%
-    const passed = grades.filter(g => g.score >= (g.subject ? g.subject.minScore : 50)).length;
-    const failed = grades.filter(g => g.score < (g.subject ? g.subject.minScore : 50)).length;
-    const avgPct = grades.length
-        ? Math.round((grades.reduce((acc, g) => acc + ((g.score / (g.subject ? g.subject.maxScore : 100)) * 100), 0) / grades.length) * 10) / 10 + '%'
+    const firstRound = firstRoundGrades || [];
+    const secondRound = secondRoundGrades || [];
+    const yearLabel = selectedYear > 0 ? academicHelper.formatAcademicYear(selectedYear) : 'غير محدد';
+
+    const firstPassed = firstRound.filter(g => g.subject && g.score >= g.subject.minScore).length;
+    const firstFailed = firstRound.filter(g => g.subject && g.score < g.subject.minScore).length;
+    const firstValid = firstRound.filter(g => g.subject && g.subject.maxScore > 0);
+    const firstAvgPct = firstValid.length
+        ? Math.round((firstValid.reduce((acc, g) => acc + ((g.score / g.subject.maxScore) * 100), 0) / firstValid.length) * 10) / 10 + '%'
         : '—';
-    const orderedSubjects = [...grades].sort((a, b) => {
+    const orderedFirstRound = [...firstRound].sort((a, b) => {
+        const pctA = a.subject && a.subject.maxScore > 0 ? (a.score / a.subject.maxScore) * 100 : 0;
+        const pctB = b.subject && b.subject.maxScore > 0 ? (b.score / b.subject.maxScore) * 100 : 0;
+        return pctB - pctA;
+    });
+
+    const secondPassed = secondRound.filter(g => g.subject && g.score >= g.subject.minScore).length;
+    const secondFailed = secondRound.filter(g => g.subject && g.score < g.subject.minScore).length;
+    const secondValid = secondRound.filter(g => g.subject && g.subject.maxScore > 0);
+    const secondAvgPct = secondValid.length
+        ? Math.round((secondValid.reduce((acc, g) => acc + ((g.score / g.subject.maxScore) * 100), 0) / secondValid.length) * 10) / 10 + '%'
+        : '—';
+    const orderedSecondRound = [...secondRound].sort((a, b) => {
         const pctA = a.subject && a.subject.maxScore > 0 ? (a.score / a.subject.maxScore) * 100 : 0;
         const pctB = b.subject && b.subject.maxScore > 0 ? (b.score / b.subject.maxScore) * 100 : 0;
         return pctB - pctA;
@@ -101,42 +169,79 @@
 
 <div class="page-header">
     <div class="container">
-        <a href="/Student/Dashboard" class="back-link">
-            <i class="bi bi-arrow-right"></i> العودة للوحة الطالب
-        </a>
-        <h1 class="mt-2">درجاتي</h1>
-        <p>نتائجك الأكاديمية للفصل الدراسي الحالي</p>
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+                <a href="/Student/Dashboard" class="back-link">
+                    <i class="bi bi-arrow-right"></i> العودة للوحة الطالب
+                </a>
+                <h1 class="mt-2">درجاتي</h1>
+                <p>
+                    النتائج الأكاديمية المعتمدة
+                    <% if (student && student.grade && student.grade.name) { %>
+                        <span>— الفرقة: <%= student.grade.name %></span>
+                    <% } %>
+                </p>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap mt-2">
+                <% if (selectedYear > 0) { %>
+                    <span class="year-badge">
+                        <i class="bi bi-calendar-check"></i>
+                        العام الدراسي: <%= yearLabel %>
+                    </span>
+                <% } %>
+
+                <% if (availableYears && availableYears.length > 1) { %>
+                    <form action="/Student/Grades" method="get" class="d-inline-flex align-items-center gap-2">
+                        <select name="year" class="form-select form-select-sm" onchange="this.form.submit()"
+                                style="background:#FFFDF9;border-color:#D2B48C;color:#4B3621;min-width:140px;">
+                            <% availableYears.forEach(y => { %>
+                                <option value="<%= y %>" <%= y === selectedYear ? 'selected' : '' %>>
+                                    <%= academicHelper.formatAcademicYear(y) %>
+                                </option>
+                            <% }); %>
+                        </select>
+                    </form>
+                <% } %>
+            </div>
+        </div>
     </div>
 </div>
 
-<div class="container pb-4">
+<div class="container pb-5">
     <div class="preloader">
         <span>LOADING</span>
         <span class="loader"></span>
     </div>
 
+    <!-- SECTION 1: FIRST ROUND RESULTS (نتيجة الدور الأول) -->
+    <div class="section-banner">
+        <h2><i class="bi bi-award-fill me-2" style="color:var(--navy)"></i>نتيجة الدور الأول</h2>
+        <span class="round-tag"><%= academicHelper.formatRound(1) %> — <%= yearLabel %></span>
+    </div>
+
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-3">
             <div class="summary-box">
-                <div class="summary-val"><%= grades.length %></div>
+                <div class="summary-val"><%= firstRound.length %></div>
                 <div class="summary-lbl">إجمالي المواد</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="summary-box">
-                <div class="summary-val" style="color:#16803c"><%= passed %></div>
+                <div class="summary-val" style="color:#16803c"><%= firstPassed %></div>
                 <div class="summary-lbl">مواد ناجحة</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="summary-box">
-                <div class="summary-val" style="color:#dc2626"><%= failed %></div>
+                <div class="summary-val" style="color:#dc2626"><%= firstFailed %></div>
                 <div class="summary-lbl">مواد راسبة</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="summary-box">
-                <div class="summary-val" style="color:var(--gold)"><%= avgPct %></div>
+                <div class="summary-val" style="color:var(--gold)"><%= firstAvgPct %></div>
                 <div class="summary-lbl">المتوسط العام</div>
             </div>
         </div>
@@ -154,7 +259,7 @@
                 </tr>
             </thead>
             <tbody>
-                <% orderedSubjects.forEach((g, idx) => {
+                <% orderedFirstRound.forEach((g, idx) => {
                     const maxScore = g.subject ? g.subject.maxScore : 100;
                     const minScore = g.subject ? g.subject.minScore : 50;
                     const percentage = maxScore > 0 ? (g.score / maxScore) * 100 : 0;
@@ -170,11 +275,7 @@
                         : percentage >= 75 ? 'score-good'
                         : percentage >= 60 ? 'score-average'
                         : 'score-pass';
-                    const label = !isPassed ? 'دور ثانٍ'
-                        : percentage >= 85 ? 'ممتاز'
-                        : percentage >= 75 ? 'جيد جداً'
-                        : percentage >= 60 ? 'جيد'
-                        : 'مقبول';
+                    const label = academicHelper.getAppreciationLabel(g.score, maxScore, minScore, 1);
                 %>
                     <tr>
                         <td style="color:#6b7280;font-size:.8rem"><%= idx + 1 %></td>
@@ -191,12 +292,100 @@
                         <td><span class="score-pill <%= cls %>"><%= label %></span></td>
                     </tr>
                 <% }); %>
-                <% if (grades.length === 0) { %>
+                <% if (firstRound.length === 0) { %>
                     <tr>
-                        <td colspan="5" class="text-center p-4">لا توجد درجات</td>
+                        <td colspan="5" class="text-center p-4 text-muted">
+                            لا توجد درجات منشورة للدور الأول في هذا العام الدراسي
+                        </td>
                     </tr>
                 <% } %>
             </tbody>
         </table>
     </div>
+
+    <!-- SECTION 2: SECOND ROUND RESULTS (نتيجة الدور الثاني) — Shown ONLY when published Round 2 grades exist -->
+    <% if (hasSecondRoundResults) { %>
+        <div class="mt-5 pt-2" id="second-round-section">
+            <div class="section-banner round-two">
+                <h2><i class="bi bi-journal-check me-2" style="color:var(--gold)"></i>نتيجة الدور الثاني</h2>
+                <span class="round-tag round-two-tag"><%= academicHelper.formatRound(2) %> — <%= yearLabel %></span>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="summary-box">
+                        <div class="summary-val"><%= secondRound.length %></div>
+                        <div class="summary-lbl">مواد الدور الثاني</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="summary-box">
+                        <div class="summary-val" style="color:#16803c"><%= secondPassed %></div>
+                        <div class="summary-lbl">ناجحة بالدور الثاني</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="summary-box">
+                        <div class="summary-val" style="color:#dc2626"><%= secondFailed %></div>
+                        <div class="summary-lbl">راسبة بالدور الثاني</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="summary-box">
+                        <div class="summary-val" style="color:var(--gold)"><%= secondAvgPct %></div>
+                        <div class="summary-lbl">متوسط الدور الثاني</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grades-card">
+                <table class="table grades-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>المادة</th>
+                            <th class="bar-cell d-none d-md-table-cell">التقدم</th>
+                            <th>الدرجة</th>
+                            <th>التقدير</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% orderedSecondRound.forEach((g, idx) => {
+                            const maxScore = g.subject ? g.subject.maxScore : 100;
+                            const minScore = g.subject ? g.subject.minScore : 50;
+                            const percentage = maxScore > 0 ? (g.score / maxScore) * 100 : 0;
+                            const pct = Math.min(percentage, 100);
+                            const isPassed = g.score >= minScore;
+                            const bar = !isPassed ? '#dc2626'
+                                : percentage >= 85 ? '#16803c'
+                                : percentage >= 75 ? '#2563eb'
+                                : percentage >= 60 ? '#b8933a'
+                                : '#92400e';
+                            const cls = !isPassed ? 'score-fail'
+                                : percentage >= 85 ? 'score-excellent'
+                                : percentage >= 75 ? 'score-good'
+                                : percentage >= 60 ? 'score-average'
+                                : 'score-pass';
+                            const label = academicHelper.getAppreciationLabel(g.score, maxScore, minScore, 2);
+                        %>
+                            <tr>
+                                <td style="color:#6b7280;font-size:.8rem"><%= idx + 1 %></td>
+                                <td><span class="subject-name"><%= g.subject ? g.subject.name : '' %></span></td>
+                                <td class="bar-cell d-none d-md-table-cell">
+                                    <div class="mini-bar-wrap">
+                                        <div class="mini-bar" style="width:<%= pct %>%; background:<%= bar %>;"></div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <strong><%= g.score %> / <%= maxScore %></strong>
+                                    <small class="text-muted">(<%= Math.round(percentage * 10) / 10 %>%)</small>
+                                </td>
+                                <td><span class="score-pill <%= cls %>"><%= label %></span></td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    <% } %>
 </div>

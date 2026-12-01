@@ -31,9 +31,9 @@
     }
 
     .adm-page-header {
-        background: var(--card);
-        border-bottom: 1px solid var(--border);
-        padding: 1.25rem 1.5rem;
+        background: linear-gradient(135deg, var(--navy) 0%, #244e7a 100%);
+        color: #fff;
+        padding: 1.5rem 2rem;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -41,18 +41,18 @@
         flex-wrap: wrap;
     }
 
-    .adm-page-title { font-size: 1.1rem; font-weight: 700; color: var(--navy); margin: 0; }
-    .adm-page-sub { font-size: .8rem; color: #6b7280; margin-top: .15rem; }
+    .adm-page-title { font-size: 1.45rem; font-weight: 700; margin: 0; }
+    .adm-page-sub { font-size: .85rem; color: rgba(255,255,255,.75); margin-top: .2rem; }
 
     .btn-adm-primary {
         display: inline-flex;
         align-items: center;
         gap: .4rem;
-        background: var(--navy);
+        background: var(--gold);
         color: #fff;
-        padding: .5rem 1.1rem;
+        padding: .55rem 1.15rem;
         border-radius: 9px;
-        font-size: .83rem;
+        font-size: .85rem;
         font-weight: 600;
         text-decoration: none;
         border: none;
@@ -60,78 +60,89 @@
         transition: background .2s;
     }
 
-    .btn-adm-primary:hover { background: #234d7a; color: #fff; }
+    .btn-adm-primary:hover { background: #a4812f; color: #fff; }
 
     .btn-adm-secondary {
         display: inline-flex;
         align-items: center;
         gap: .4rem;
-        background: #6b7280;
+        background: rgba(255,255,255,.14);
         color: #fff;
-        padding: .5rem 1.1rem;
+        padding: .55rem 1.05rem;
         border-radius: 9px;
-        font-size: .83rem;
+        font-size: .85rem;
         font-weight: 600;
         text-decoration: none;
         border: none;
         transition: background .2s;
     }
 
-    .btn-adm-secondary:hover { background: #4b5563; color: #fff; }
-    .adm-content { padding: 1.5rem; }
+    .btn-adm-secondary:hover { background: rgba(255,255,255,.22); color: #fff; }
+    .adm-content { padding: 1.5rem 2rem 2.5rem; }
+
+    .publish-banner {
+        background: #fffbeb;
+        border: 1px solid #f59e0b;
+        border-radius: var(--radius);
+        padding: .9rem 1.25rem;
+        margin-bottom: 1.25rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+    }
 
     .filter-bar {
         background: var(--card);
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        padding: .9rem 1.25rem;
+        padding: .85rem 1rem;
         margin-bottom: 1.25rem;
         display: flex;
         gap: .75rem;
         align-items: center;
         flex-wrap: wrap;
+        box-shadow: var(--shadow);
     }
 
     .filter-bar input, .filter-bar select {
         border: 1px solid var(--border);
         border-radius: 8px;
-        padding: .45rem .85rem;
-        font-size: .83rem;
+        padding: .45rem .75rem;
+        font-size: .85rem;
         color: #1e2535;
-        background: var(--surface);
+        background: #f9fafb;
         outline: none;
-        transition: border .2s;
     }
 
     .filter-bar input:focus, .filter-bar select:focus { border-color: var(--navy); }
-    .filter-bar input { flex: 1; min-width: 180px; }
+    .filter-bar input { flex: 1; min-width: 210px; }
 
     .table-card {
         background: var(--card);
         border: 1px solid var(--border);
         border-radius: var(--radius);
         box-shadow: var(--shadow);
-        overflow: hidden;
+        overflow-x: auto;
     }
 
     .adm-table { margin: 0; }
     .adm-table thead th {
         background: rgba(26,58,92,.04);
         color: var(--navy);
-        font-size: .73rem;
+        font-size: .76rem;
         font-weight: 700;
-        letter-spacing: .06em;
-        text-transform: uppercase;
         border-bottom: 2px solid var(--border);
-        padding: .85rem 1.1rem;
+        padding: .85rem 1rem;
         white-space: nowrap;
     }
 
     .adm-table tbody td {
-        padding: .85rem 1.1rem;
+        padding: .8rem 1rem;
         vertical-align: middle;
         border-bottom: 1px solid var(--border);
-        font-size: .875rem;
+        font-size: .86rem;
     }
 
     .adm-table tbody tr:last-child td { border-bottom: none; }
@@ -151,18 +162,31 @@
         font-weight: 700;
         flex-shrink: 0;
     }
-    .stu-name { font-weight: 600; color: #1e2535; }
+    .stu-name { font-weight: 600; color: #1e2535; display: block; }
+    .stu-sub { font-size: .74rem; color: #6b7280; }
 
-    .prog-wrap { display: flex; align-items: center; gap: .65rem; min-width: 140px; }
+    .prog-wrap { display: flex; align-items: center; gap: .6rem; min-width: 120px; }
     .prog-bar-bg { flex: 1; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
     .prog-bar-fill { height: 100%; border-radius: 99px; }
 
-    .score-badge { display: inline-block; padding: .25rem .7rem; border-radius: 20px; font-size: .78rem; font-weight: 700; }
+    .score-badge, .meta-badge {
+        display: inline-block;
+        padding: .24rem .65rem;
+        border-radius: 20px;
+        font-size: .76rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
     .sc-ex { background:rgba(22,128,60,.12); color:#16803c; }
     .sc-gd { background:rgba(37,99,235,.1); color:#1d4ed8; }
     .sc-av { background:rgba(184,147,58,.15); color:#92400e; }
     .sc-ps { background:rgba(124,45,18,.1); color:#7c2d12; }
     .sc-fl { background:rgba(220,38,38,.1); color:#dc2626; }
+
+    .round-1 { background: rgba(26,58,92,.1); color: var(--navy); }
+    .round-2 { background: rgba(184,147,58,.2); color: #92400e; }
+    .pub-yes { background: rgba(22,128,60,.12); color: #16803c; }
+    .pub-no { background: rgba(107,114,128,.15); color: #4b5563; }
 
     .action-btn {
         display: inline-flex;
@@ -178,6 +202,7 @@
         transition: background .15s;
     }
     .action-edit { background:rgba(37,99,235,.1); color:#2563eb; }
+    .action-publish { background:rgba(22,128,60,.12); color:#16803c; }
     .action-delete { background:rgba(220,38,38,.1); color:#dc2626; }
     .action-edit:hover { background:rgba(37,99,235,.2); color:#1d4ed8; }
     .action-delete:hover { background:rgba(220,38,38,.2); color:#b91c1c; }
@@ -189,7 +214,7 @@
         border-radius: var(--radius);
         padding: .85rem 1.1rem;
         flex: 1;
-        min-width: 110px;
+        min-width: 120px;
         box-shadow: var(--shadow);
     }
     .ss-val { font-size: 1.5rem; font-weight: 800; color: var(--navy); line-height: 1; }
@@ -214,21 +239,20 @@
     const avgVal = grades.length
         ? Math.round((grades.reduce((acc, g) => acc + g.score, 0) / grades.length) * 10) / 10
         : '—';
-    const excellentCount = grades.filter(g => {
-        const max = g.subject ? g.subject.maxScore : 100;
-        return max > 0 && (g.score / max) * 100 >= 85;
-    }).length;
+    const round2Count = grades.filter(g => g.round === 2).length;
 %>
 
 <div class="adm-page-header">
     <div>
         <h1 class="adm-page-title">درجات جميع الطلاب</h1>
-        <div class="adm-page-sub"><%= grades.length %> سجل إجمالي</div>
+        <div class="adm-page-sub"><%= grades.length %> سجل مطابق للتصفية الحالية</div>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         <a href="/Admin/Dashboard" class="btn-adm-secondary">
-            <i class="bi bi-house-door-fill"></i>
-            لوحة التحكم
+            <i class="bi bi-house-door-fill"></i> لوحة التحكم
+        </a>
+        <a href="/Import/Index" class="btn-adm-secondary">
+            <i class="bi bi-file-earmark-excel-fill"></i> استيراد Excel
         </a>
         <a href="/Admin/AddStudentGrade" class="btn-adm-primary">
             <i class="bi bi-person-plus-fill"></i> إضافة درجة
@@ -248,30 +272,84 @@
         </div>
         <div class="ss-box">
             <div class="ss-val" style="color:#dc2626"><%= failedCount %></div>
-            <div class="ss-lbl">راسبون</div>
+            <div class="ss-lbl">راسبون / دور ثانٍ</div>
         </div>
         <div class="ss-box">
             <div class="ss-val" style="color:var(--gold)"><%= avgVal %></div>
             <div class="ss-lbl">متوسط الدرجات</div>
         </div>
         <div class="ss-box">
-            <div class="ss-val" style="color:#16803c"><%= excellentCount %></div>
-            <div class="ss-lbl">ممتازون</div>
+            <div class="ss-val" style="color:#92400e"><%= round2Count %></div>
+            <div class="ss-lbl">سجلات الدور الثاني</div>
         </div>
     </div>
 
-    <div class="filter-bar">
+    <% if (unpublishedRound2Count > 0) { %>
+        <div class="publish-banner">
+            <div>
+                <strong class="text-dark">
+                    <i class="bi bi-megaphone-fill text-warning me-1"></i>
+                    يوجد <%= unpublishedRound2Count %> نتيجة للدور الثاني محفوظة كمسودة غير ظاهرة للطلاب
+                </strong>
+                <div class="small text-muted">اختر العام الدراسي (والفرقة اختيارياً) لاعتماد نشر نتائج الدور الثاني دفعة واحدة.</div>
+            </div>
+
+            <form action="/Admin/PublishSecondRound" method="post" class="d-flex flex-wrap align-items-center gap-2">
+                <select name="year" class="form-select form-select-sm" style="width:auto;" required>
+                    <% availableYears.forEach(y => { %>
+                        <option value="<%= y %>" <%= (selectedYear === y || (!selectedYear && y === academicHelper.NORMALIZED_HISTORICAL_YEAR)) ? 'selected' : '' %>>
+                            <%= academicHelper.formatAcademicYear(y) %>
+                        </option>
+                    <% }); %>
+                </select>
+                <select name="gradeId" class="form-select form-select-sm" style="width:auto;">
+                    <option value="">كل الفرق</option>
+                    <% gradesList.forEach(gr => { %>
+                        <option value="<%= gr.id %>"><%= gr.name %></option>
+                    <% }); %>
+                </select>
+                <button type="submit" class="btn btn-sm btn-warning fw-bold"
+                        onclick="return confirm('هل أنت متأكد من نشر نتائج الدور الثاني للطلاب المحددين؟');">
+                    <i class="bi bi-check2-circle"></i> نشر نتائج الدور الثاني
+                </button>
+            </form>
+        </div>
+    <% } %>
+
+    <form action="/Admin/AllStudentsGrades" method="get" class="filter-bar">
         <i class="bi bi-search" style="color:#6b7280"></i>
-        <input type="text" id="searchInput" placeholder="بحث باسم الطالب أو المادة...">
+        <input type="text" id="searchInput" placeholder="بحث باسم الطالب أو الكود أو المادة..." />
+
+        <select name="year" onchange="this.form.submit()">
+            <option value="">كل الأعوام الدراسية</option>
+            <% availableYears.forEach(y => { %>
+                <option value="<%= y %>" <%= selectedYear === y ? 'selected' : '' %>>
+                    <%= academicHelper.formatAcademicYear(y) %>
+                </option>
+            <% }); %>
+        </select>
+
+        <select name="round" onchange="this.form.submit()">
+            <option value="">كل الأدوار</option>
+            <option value="1" <%= selectedRound === 1 ? 'selected' : '' %>>الدور الأول</option>
+            <option value="2" <%= selectedRound === 2 ? 'selected' : '' %>>الدور الثاني</option>
+        </select>
+
+        <select name="published" onchange="this.form.submit()">
+            <option value="" <%= !selectedPublished ? 'selected' : '' %>>كل حالات النشر</option>
+            <option value="published" <%= selectedPublished === 'published' ? 'selected' : '' %>>منشور للطلاب</option>
+            <option value="draft" <%= selectedPublished === 'draft' ? 'selected' : '' %>>مسودة (غير منشور)</option>
+        </select>
+
         <select id="filterScore">
-            <option value="">كل الدرجات</option>
+            <option value="">كل التقديرات</option>
             <option value="85">ممتاز (85% فأعلى)</option>
             <option value="75">جيد جداً (75–84%)</option>
             <option value="60">جيد (60–74%)</option>
             <option value="50">مقبول (ناجح وأقل من 60%)</option>
-            <option value="0">راسب (أقل من درجة النجاح)</option>
+            <option value="0">راسب / دور ثانٍ</option>
         </select>
-    </div>
+    </form>
 
     <div class="table-card">
         <table class="table adm-table" id="gradesTable">
@@ -280,10 +358,13 @@
                     <th style="width:42px">#</th>
                     <th>الطالب</th>
                     <th>المادة</th>
-                    <th style="width:180px">التقدم</th>
-                    <th style="width:90px">الدرجة</th>
-                    <th style="width:80px">التقدير</th>
-                    <th style="width:80px">إجراءات</th>
+                    <th>العام الدراسي</th>
+                    <th>الدور</th>
+                    <th>حالة النشر</th>
+                    <th style="width:160px">التقدم</th>
+                    <th>الدرجة</th>
+                    <th>التقدير</th>
+                    <th style="width:120px">إجراءات</th>
                 </tr>
             </thead>
             <tbody>
@@ -303,16 +384,14 @@
                         : percentage >= 75 ? 'sc-gd'
                         : percentage >= 60 ? 'sc-av'
                         : 'sc-ps';
-                    const lbl = !isPassed ? 'راسب'
-                        : percentage >= 85 ? 'ممتاز'
-                        : percentage >= 75 ? 'جيد جداً'
-                        : percentage >= 60 ? 'جيد'
-                        : 'مقبول';
+                    const lbl = academicHelper.getAppreciationLabel(g.score, maxScore, minScore, g.round);
                     const stuName = g.student ? g.student.fullName : '';
+                    const stuCode = g.student ? g.student.code : '';
+                    const gradeName = g.grade ? g.grade.name : ('فرقة ' + g.gradeId);
                     const subName = g.subject ? g.subject.name : '';
                     const init = stuName.length > 0 ? stuName[0] : '؟';
                 %>
-                    <tr data-name="<%= stuName.toLowerCase() %>"
+                    <tr data-name="<%= (stuName + ' ' + stuCode).toLowerCase() %>"
                         data-subject="<%= subName.toLowerCase() %>"
                         data-score="<%= percentage %>"
                         data-passed="<%= isPassed ? 'true' : 'false' %>">
@@ -320,10 +399,24 @@
                         <td>
                             <div class="student-cell">
                                 <div class="stu-avatar"><%= init %></div>
-                                <span class="stu-name"><%= stuName %></span>
+                                <div>
+                                    <span class="stu-name"><%= stuName %></span>
+                                    <span class="stu-sub"><%= stuCode %> — <%= gradeName %></span>
+                                </div>
                             </div>
                         </td>
                         <td style="color:#4b5563"><%= subName %></td>
+                        <td><%= academicHelper.formatAcademicYear(g.year) %></td>
+                        <td>
+                            <span class="meta-badge <%= g.round === 2 ? 'round-2' : 'round-1' %>">
+                                <%= academicHelper.formatRound(g.round) %>
+                            </span>
+                        </td>
+                        <td>
+                            <span class="meta-badge <%= g.isPublished ? 'pub-yes' : 'pub-no' %>">
+                                <%= g.isPublished ? 'منشور' : 'مسودة' %>
+                            </span>
+                        </td>
                         <td>
                             <div class="prog-wrap">
                                 <div class="prog-bar-bg">
@@ -335,22 +428,37 @@
                         <td><strong><%= g.score %> / <%= maxScore %></strong></td>
                         <td><span class="score-badge <%= cls %>"><%= lbl %></span></td>
                         <td>
-                            <div class="d-flex gap-1">
+                            <div class="d-flex align-items-center gap-1">
                                 <a href="/Grades/EditStudentGrade/<%= g.id %>" class="action-btn action-edit" title="تعديل">
                                     <i class="bi bi-pencil-fill"></i>
                                 </a>
-                                <a href="/Grades/Delete/<%= g.id %>" class="action-btn action-delete" title="حذف">
-                                    <i class="bi bi-trash-fill"></i>
-                                </a>
+
+                                <form action="/Admin/TogglePublish" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="<%= g.id %>" />
+                                    <input type="hidden" name="year" value="<%= selectedYear || '' %>" />
+                                    <input type="hidden" name="round" value="<%= selectedRound || '' %>" />
+                                    <input type="hidden" name="published" value="<%= selectedPublished || '' %>" />
+                                    <button type="submit" class="action-btn action-publish"
+                                            title="<%= g.isPublished ? 'تحويل لمسودة' : 'نشر للطالب' %>">
+                                        <i class="bi <%= g.isPublished ? 'bi-eye-slash-fill' : 'bi-eye-fill' %>"></i>
+                                    </button>
+                                </form>
+
+                                <form action="/Grades/Delete/<%= g.id %>" method="post" class="d-inline">
+                                    <button type="submit" class="action-btn action-delete" title="حذف"
+                                            onclick="return confirm('هل تريد حذف هذه الدرجة نهائياً؟');">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </button>
+                                </form>
                             </div>
                         </td>
                     </tr>
                 <% }); %>
                 <% if (grades.length === 0) { %>
                     <tr>
-                        <td colspan="7" class="empty-row">
+                        <td colspan="10" class="empty-row">
                             <i class="bi bi-bar-chart" style="font-size:2rem;display:block;margin-bottom:.5rem;color:#d1d5db"></i>
-                            لا توجد درجات مسجّلة بعد
+                            لا توجد درجات مطابقة لمعايير البحث
                         </td>
                     </tr>
                 <% } %>

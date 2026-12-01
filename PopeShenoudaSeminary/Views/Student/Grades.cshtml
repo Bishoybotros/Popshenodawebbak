@@ -11,13 +11,13 @@
 @section Styles {
     <style>
         :root {
-            --navy: #5C4033;
+            --navy: #5C4033; /* Espresso */
             --navy-light: #6F4E37;
-            --gold: #C69C6D;
+            --gold: #C69C6D; /* Caramel */
             --gold-light: #D2B48C;
-            --surface: #F5EFE6;
-            --card: #FFFDF9;
-            --border: #E6D8C9;
+            --surface: #F5EFE6; /* Latte */
+            --card: #FFFDF9; /* Vanilla */
+            --border: #E6D8C9; /* Cream */
             --text-main: #4B3621;
             --text-muted: #8B7355;
             --success: #6B8E23;
@@ -42,13 +42,13 @@
             }
 
             .page-header p {
-                color: rgba(255,255,255,.72);
-                font-size: .88rem;
-                margin: .35rem 0 0;
+                color: rgba(255,255,255,.65);
+                font-size: .85rem;
+                margin: .3rem 0 0;
             }
 
         .back-link {
-            color: rgba(255,255,255,.78);
+            color: rgba(255,255,255,.75);
             font-size: .83rem;
             text-decoration: none;
         }
@@ -132,7 +132,8 @@
                 color: var(--navy);
                 font-size: .78rem;
                 font-weight: 700;
-                letter-spacing: .04em;
+                letter-spacing: .06em;
+                text-transform: uppercase;
                 border-bottom: 2px solid var(--border);
                 padding: .85rem 1.25rem;
             }
@@ -149,7 +150,7 @@
             }
 
             .grades-table tbody tr:hover {
-                background: rgba(92,64,51,.03);
+                background: rgba(26,58,92,.025);
             }
 
         .subject-name {
@@ -207,7 +208,11 @@
         }
 
         .summary-box {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
             padding: 1.25rem;
+            box-shadow: var(--shadow);
             text-align: center;
         }
 
@@ -234,7 +239,7 @@
                 </a>
                 <h1 class="mt-2">درجاتي</h1>
                 <p>
-                    النتائج الأكاديمية المعتمدة
+                    نتائجك الأكاديمية للفصل الدراسي الحالي
                     @if (!string.IsNullOrWhiteSpace(Model.Student?.Grade?.Name))
                     {
                         <span>— الفرقة: @Model.Student.Grade.Name</span>
@@ -274,15 +279,13 @@
         <span class="loader"></span>
     </div>
 
-    <!-- ===================================================
-         SECTION 1: FIRST ROUND RESULTS (نتيجة الدور الأول)
-    ==================================================== -->
+    <!-- First Round Results -->
     <div class="section-banner">
         <h2><i class="bi bi-award-fill me-2" style="color:var(--navy)"></i>نتيجة الدور الأول</h2>
         <span class="round-tag">@AcademicYearHelper.FormatRound(1) — @yearLabel</span>
     </div>
 
-    <!-- First Round Summary row -->
+    <!-- Summary row -->
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-3">
             <div class="summary-box">
@@ -316,7 +319,7 @@
                         ? Math.Round(
                             firstRound
                                 .Where(g => g.Subject != null && g.Subject.MaxScore > 0)
-                                .Average(g => (g.Score / g.Subject!.MaxScore) * 100), 1) + "%"
+                                .Average(g => ((double)g.Score / g.Subject!.MaxScore) * 100), 1) + "%"
                         : "—")
                 </div>
                 <div class="summary-lbl">المتوسط العام</div>
@@ -339,31 +342,31 @@
             <tbody>
                 @{
                     int i = 1;
-                    var orderedFirstRound = firstRound
-                        .OrderByDescending(g => g.Subject?.MaxScore > 0
-                            ? (g.Score / g.Subject.MaxScore) * 100
+                    var orderedSubjects = firstRound
+                        .OrderByDescending(g => g.Subject != null && g.Subject.MaxScore > 0
+                            ? ((double)g.Score / g.Subject.MaxScore) * 100
                             : 0);
                 }
 
-                @foreach (var g in orderedFirstRound)
+                @foreach (var g in orderedSubjects)
                 {
                     var maxScore = g.Subject?.MaxScore ?? 100;
                     var minScore = g.Subject?.MinScore ?? 50;
-                    var percentage = maxScore > 0 ? (g.Score / maxScore) * 100 : 0;
+                    var percentage = maxScore > 0 ? ((double)g.Score / maxScore) * 100 : 0;
                     var pct = Math.Min(percentage, 100);
                     var isPassed = g.Score >= minScore;
 
-                    var bar = !isPassed ? "#dc2626"
-                        : percentage >= 85 ? "#16803c"
-                        : percentage >= 75 ? "#2563eb"
-                        : percentage >= 60 ? "#b8933a"
-                        : "#92400e";
+                    var bar = !isPassed ? "#dc2626" :
+                              percentage >= 85 ? "#16803c" :
+                              percentage >= 75 ? "#2563eb" :
+                              percentage >= 60 ? "#b8933a" :
+                              "#92400e";
 
-                    var cls = !isPassed ? "score-fail"
-                        : percentage >= 85 ? "score-excellent"
-                        : percentage >= 75 ? "score-good"
-                        : percentage >= 60 ? "score-average"
-                        : "score-pass";
+                    var cls = !isPassed ? "score-fail" :
+                              percentage >= 85 ? "score-excellent" :
+                              percentage >= 75 ? "score-good" :
+                              percentage >= 60 ? "score-average" :
+                              "score-pass";
 
                     var label = AcademicYearHelper.GetAppreciationLabel(g.Score, maxScore, minScore, 1);
 
@@ -386,19 +389,14 @@
                 @if (!firstRound.Any())
                 {
                     <tr>
-                        <td colspan="5" class="text-center p-4 text-muted">
-                            لا توجد درجات منشورة للدور الأول في هذا العام الدراسي
-                        </td>
+                        <td colspan="5" class="text-center p-4">لا توجد درجات</td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
 
-    <!-- ===================================================
-         SECTION 2: SECOND ROUND RESULTS (نتيجة الدور الثاني)
-         Shown ONLY when published Round 2 grades exist.
-    ==================================================== -->
+    <!-- Second Round Results (rendered ONLY when published Round 2 grades exist) -->
     @if (Model.HasSecondRoundResults)
     {
         <div class="mt-5 pt-2" id="second-round-section">
@@ -440,7 +438,7 @@
                                 ? Math.Round(
                                     secondRound
                                         .Where(g => g.Subject != null && g.Subject.MaxScore > 0)
-                                        .Average(g => (g.Score / g.Subject!.MaxScore) * 100), 1) + "%"
+                                        .Average(g => ((double)g.Score / g.Subject!.MaxScore) * 100), 1) + "%"
                                 : "—")
                         </div>
                         <div class="summary-lbl">متوسط الدور الثاني</div>
@@ -463,8 +461,8 @@
                         @{
                             int j = 1;
                             var orderedSecondRound = secondRound
-                                .OrderByDescending(g => g.Subject?.MaxScore > 0
-                                    ? (g.Score / g.Subject.MaxScore) * 100
+                                .OrderByDescending(g => g.Subject != null && g.Subject.MaxScore > 0
+                                    ? ((double)g.Score / g.Subject.MaxScore) * 100
                                     : 0);
                         }
 
@@ -472,21 +470,21 @@
                         {
                             var maxScore = g.Subject?.MaxScore ?? 100;
                             var minScore = g.Subject?.MinScore ?? 50;
-                            var percentage = maxScore > 0 ? (g.Score / maxScore) * 100 : 0;
+                            var percentage = maxScore > 0 ? ((double)g.Score / maxScore) * 100 : 0;
                             var pct = Math.Min(percentage, 100);
                             var isPassed = g.Score >= minScore;
 
-                            var bar = !isPassed ? "#dc2626"
-                                : percentage >= 85 ? "#16803c"
-                                : percentage >= 75 ? "#2563eb"
-                                : percentage >= 60 ? "#b8933a"
-                                : "#92400e";
+                            var bar = !isPassed ? "#dc2626" :
+                                      percentage >= 85 ? "#16803c" :
+                                      percentage >= 75 ? "#2563eb" :
+                                      percentage >= 60 ? "#b8933a" :
+                                      "#92400e";
 
-                            var cls = !isPassed ? "score-fail"
-                                : percentage >= 85 ? "score-excellent"
-                                : percentage >= 75 ? "score-good"
-                                : percentage >= 60 ? "score-average"
-                                : "score-pass";
+                            var cls = !isPassed ? "score-fail" :
+                                      percentage >= 85 ? "score-excellent" :
+                                      percentage >= 75 ? "score-good" :
+                                      percentage >= 60 ? "score-average" :
+                                      "score-pass";
 
                             var label = AcademicYearHelper.GetAppreciationLabel(g.Score, maxScore, minScore, 2);
 

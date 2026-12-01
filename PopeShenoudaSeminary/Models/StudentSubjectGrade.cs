@@ -3,7 +3,7 @@ using PopeShenoudaSeminary.Helpers;
 
 namespace PopeShenoudaSeminary.Models
 {
-    public class StudentSubjectGrade
+    public class StudentSubjectGrade : IValidatableObject
     {
         public int Id { get; set; }
 
@@ -29,15 +29,24 @@ namespace PopeShenoudaSeminary.Models
 
         /// <summary>
         /// Completion year of the academic cycle (e.g., 2026 represents 2025–2026).
+        /// Legacy rows with Year = 0 remain valid until approved normalization runs.
         /// </summary>
-        [Range(AcademicYearHelper.MinValidYear, AcademicYearHelper.MaxValidYear,
-            ErrorMessage = "يرجى تحديد عام دراسي صحيح")]
         public int Year { get; set; }
 
         /// <summary>
         /// Controls whether the student can view this grade.
-        /// Explicitly assigned in all Add, Edit, and Import paths.
+        /// Round 1 defaults to true; Round 2 defaults to false until published.
         /// </summary>
-        public bool IsPublished { get; set; }
+        public bool IsPublished { get; set; } = true;
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (!AcademicYearHelper.IsLegacyOrValid(Year))
+            {
+                yield return new ValidationResult(
+                    "يرجى تحديد عام دراسي صحيح",
+                    new[] { nameof(Year) });
+            }
+        }
     }
 }

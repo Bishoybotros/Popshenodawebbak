@@ -1,13 +1,65 @@
+//using Microsoft.AspNetCore.Mvc;
+//using Microsoft.EntityFrameworkCore;
+//using PopeShenoudaSeminary.Data;
+//using PopeShenoudaSeminary.Models;
+
+//namespace PopeShenoudaSeminary.Controllers
+//{
+//    public class AdminController : Controller
+//    {
+//        private readonly AppDbContext _context;
+
+//        public AdminController(AppDbContext context)
+//        {
+//            _context = context;
+//        }
+//        public IActionResult AddStudentGrade()
+//        {
+//            // ViewBag.Students = _context.Users.Where(u => u.Role.Name == "Student").ToList();
+//            ViewBag.Students = _context.Users
+//                                .Include(u => u.Role)
+//                                .Where(u => u.Role.Name == "Student")
+//                                .ToList();
+//            ViewBag.Subjects = _context.Subjects.ToList();
+
+//            return View();
+//        }
+//        public IActionResult Dashboard()
+//        {
+//            return View();
+//        }
+
+//        [HttpPost]
+//        public IActionResult AddStudentGrade(StudentSubjectGrade model)
+//        {
+//            _context.StudentSubjectGrades.Add(model);
+//            _context.SaveChanges();
+
+//            return RedirectToAction("AllGrades");
+//        }
+//        public IActionResult AllStudentsGrades()
+//        {
+//            if (HttpContext.Session.GetString("Role") != "Admin")
+//                return Unauthorized();
+
+//            var grades = _context.StudentGrades
+//                .Include(g => g.Student)
+//                .Include(g => g.Grade)
+//                .ToList();
+
+//            return View(grades);
+//        }
+//    }
+//}
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PopeShenoudaSeminary.Data;
-using PopeShenoudaSeminary.Filters;
 using PopeShenoudaSeminary.Helpers;
 using PopeShenoudaSeminary.Models;
 
 namespace PopeShenoudaSeminary.Controllers
 {
-    [SessionAuthorize("Admin")]
     public class AdminController : Controller
     {
         private readonly AppDbContext _context;
@@ -19,24 +71,15 @@ namespace PopeShenoudaSeminary.Controllers
 
         public IActionResult Dashboard()
         {
+            if (HttpContext.Session.GetString("Role") != "Admin")
+                return RedirectToAction("Login", "Account");
+
             return View();
         }
-
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> UploadBook(IFormFile file, string title, int gradeId)
         {
-            if (file == null || file.Length == 0)
-            {
-                TempData["AlertType"] = "error";
-                TempData["AlertMessage"] = "يرجى اختيار ملف الكتاب.";
-                return RedirectToAction("Index", "Books");
-            }
-
-            var safeFileName = Path.GetFileName(file.FileName);
-            var folder = Path.Combine("wwwroot", "books");
-            Directory.CreateDirectory(folder);
-            var path = Path.Combine(folder, safeFileName);
+            var path = Path.Combine("wwwroot/books", file.FileName);
 
             using (var stream = new FileStream(path, FileMode.Create))
             {
@@ -46,19 +89,20 @@ namespace PopeShenoudaSeminary.Controllers
             var book = new Book
             {
                 Title = title,
-                FilePath = "/books/" + safeFileName,
+                FilePath = "/books/" + file.FileName,
                 GradeId = gradeId
             };
 
             _context.Books.Add(book);
-            await _context.SaveChangesAsync();
+            _context.SaveChanges();
 
-            return RedirectToAction("Index", "Books");
+            return RedirectToAction("Books");
         }
-
-        [HttpGet]
         public async Task<IActionResult> AddStudentGrade()
         {
+            if (HttpContext.Session.GetString("Role") != "Admin")
+                return RedirectToAction("Login", "Account");
+
             await LoadGradeFormDropdownsAsync();
 
             var model = new StudentSubjectGrade
@@ -73,8 +117,11 @@ namespace PopeShenoudaSeminary.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AddStudentGrade(StudentSubjectGrade model, bool? publishImmediately)
+        public async Task<IActionResult> AddStudentGrade(StudentSubjectGrade model)
         {
+            if (HttpContext.Session.GetString("Role") != "Admin")
+                return RedirectToAction("Login", "Account");
+
             var student = await _context.Users
                 .Include(u => u.Role)
                 .Include(u => u.Grade)
@@ -119,29 +166,26 @@ namespace PopeShenoudaSeminary.Controllers
             if (student?.GradeId != null && subject != null && AcademicYearHelper.IsValid(model.Year) && (model.Round == 1 || model.Round == 2))
             {
                 int gradeId = student.GradeId.Value;
+                bool isHistoricalTarget = model.Year == AcademicYearHelper.NormalizedHistoricalYear;
 
                 if (model.Round == 2)
                 {
-                    bool hasRound1InSelectedYear = await _context.StudentSubjectGrades
-                        .AnyAsync(x => x.StudentId == student.Id
-                                    && x.GradeId == gradeId
-                                    && x.Year == model.Year
-                                    && x.Round == 1);
+                    var studentRound1Years = await _context.StudentSubjectGrades
+                        .Where(x => x.StudentId == student.Id
+                                 && x.GradeId == gradeId
+                                 && x.Round == 1)
+                        .Select(x => x.Year)
+                        .ToListAsync();
 
-                    bool hasRound1InOtherYear = await _context.StudentSubjectGrades
-                        .AnyAsync(x => x.StudentId == student.Id
-                                    && x.GradeId == gradeId
-                                    && x.Year != model.Year
-                                    && x.Round == 1);
+                    var effectiveRound1Years = studentRound1Years
+                        .Select(AcademicYearHelper.EffectiveYear)
+                        .Where(AcademicYearHelper.IsValid)
+                        .Distinct()
+                        .ToList();
 
-                    if (!hasRound1InSelectedYear && hasRound1InOtherYear)
+                    if (effectiveRound1Years.Any() && !effectiveRound1Years.Contains(model.Year))
                     {
-                        var cohortYear = await _context.StudentSubjectGrades
-                            .Where(x => x.StudentId == student.Id && x.GradeId == gradeId && x.Round == 1)
-                            .Select(x => x.Year)
-                            .OrderByDescending(y => y)
-                            .FirstAsync();
-
+                        int cohortYear = effectiveRound1Years.OrderByDescending(y => y).First();
                         ModelState.AddModelError(nameof(model.Year),
                             $"نتائج الدور الأول لهذا الطالب في هذه الفرقة مسجلة للعام الدراسي {AcademicYearHelper.Format(cohortYear)}. يجب اختيار نفس العام الدراسي للدور الثاني.");
                     }
@@ -151,8 +195,9 @@ namespace PopeShenoudaSeminary.Controllers
                     .AnyAsync(x => x.StudentId == student.Id
                                 && x.SubjectId == subject.Id
                                 && x.GradeId == gradeId
-                                && x.Year == model.Year
-                                && x.Round == model.Round);
+                                && x.Round == model.Round
+                                && (x.Year == model.Year ||
+                                    (isHistoricalTarget && x.Year == AcademicYearHelper.LegacyUnassignedYear)));
 
                 if (duplicateExists)
                 {
@@ -167,12 +212,6 @@ namespace PopeShenoudaSeminary.Controllers
                 return View(model);
             }
 
-            // Explicitly assign IsPublished on every manual Add write path:
-            // Round 1 defaults to true; Round 2 defaults to false unless explicitly opted in.
-            bool explicitPublished = model.Round == 1
-                ? (publishImmediately ?? true)
-                : (publishImmediately ?? false);
-
             var entity = new StudentSubjectGrade
             {
                 StudentId = student!.Id,
@@ -181,7 +220,7 @@ namespace PopeShenoudaSeminary.Controllers
                 Score = model.Score,
                 Year = model.Year,
                 Round = model.Round,
-                IsPublished = explicitPublished
+                IsPublished = model.IsPublished
             };
 
             _context.StudentSubjectGrades.Add(entity);
@@ -194,9 +233,11 @@ namespace PopeShenoudaSeminary.Controllers
             return RedirectToAction(nameof(AllStudentsGrades), new { year = entity.Year, round = entity.Round });
         }
 
-        [HttpGet]
         public async Task<IActionResult> AllStudentsGrades(int? year = null, int? round = null, string? published = null)
         {
+            if (HttpContext.Session.GetString("Role") != "Admin")
+                return Unauthorized();
+
             var query = _context.StudentSubjectGrades
                 .Include(g => g.Student)
                 .Include(g => g.Subject)
@@ -205,7 +246,14 @@ namespace PopeShenoudaSeminary.Controllers
 
             if (year.HasValue && AcademicYearHelper.IsValid(year.Value))
             {
-                query = query.Where(g => g.Year == year.Value);
+                if (year.Value == AcademicYearHelper.NormalizedHistoricalYear)
+                {
+                    query = query.Where(g => g.Year == year.Value || g.Year == AcademicYearHelper.LegacyUnassignedYear);
+                }
+                else
+                {
+                    query = query.Where(g => g.Year == year.Value);
+                }
             }
 
             if (round.HasValue && (round.Value == 1 || round.Value == 2))
@@ -223,7 +271,7 @@ namespace PopeShenoudaSeminary.Controllers
             }
 
             var grades = await query
-                .OrderByDescending(g => g.Year)
+                .OrderByDescending(g => g.Year == 0 ? AcademicYearHelper.NormalizedHistoricalYear : g.Year)
                 .ThenBy(g => g.Round)
                 .ThenBy(g => g.GradeId)
                 .ThenBy(g => g.Student != null ? g.Student.FullName : string.Empty)
@@ -250,6 +298,9 @@ namespace PopeShenoudaSeminary.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> TogglePublish(int id, int? year = null, int? round = null, string? published = null)
         {
+            if (HttpContext.Session.GetString("Role") != "Admin")
+                return Unauthorized();
+
             var grade = await _context.StudentSubjectGrades
                 .Include(g => g.Student)
                 .Include(g => g.Subject)
@@ -277,6 +328,9 @@ namespace PopeShenoudaSeminary.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> PublishSecondRound(int year, int? gradeId = null)
         {
+            if (HttpContext.Session.GetString("Role") != "Admin")
+                return Unauthorized();
+
             if (!AcademicYearHelper.IsValid(year))
             {
                 TempData["AlertType"] = "error";
@@ -286,7 +340,8 @@ namespace PopeShenoudaSeminary.Controllers
 
             var drafts = await _context.StudentSubjectGrades
                 .Where(g => g.Round == 2
-                         && g.Year == year
+                         && (g.Year == year ||
+                             (year == AcademicYearHelper.NormalizedHistoricalYear && g.Year == AcademicYearHelper.LegacyUnassignedYear))
                          && !g.IsPublished
                          && (!gradeId.HasValue || g.GradeId == gradeId.Value))
                 .ToListAsync();

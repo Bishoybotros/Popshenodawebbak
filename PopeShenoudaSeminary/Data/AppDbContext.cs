@@ -1,5 +1,9 @@
+
+
 using Microsoft.EntityFrameworkCore;
 using PopeShenoudaSeminary.Models;
+using System.Data;
+using System.Diagnostics;
 
 namespace PopeShenoudaSeminary.Data
 {
@@ -19,6 +23,8 @@ namespace PopeShenoudaSeminary.Data
         public DbSet<Book> Books { get; set; }
         public DbSet<Schedule> Schedules { get; set; }
 
+       
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -32,23 +38,23 @@ namespace PopeShenoudaSeminary.Data
                 .HasOne(sg => sg.Student)
                 .WithMany(u => u.StudentGrades)
                 .HasForeignKey(sg => sg.StudentId)
-                .OnDelete(DeleteBehavior.NoAction);
+                .OnDelete(DeleteBehavior.NoAction); // Recommended to prevent User cascade issues
 
-            // --- Books ---
+            // --- Fixed: Books ---
             modelBuilder.Entity<Book>()
                 .HasOne(b => b.Grade)
                 .WithMany()
                 .HasForeignKey(b => b.GradeId)
                 .OnDelete(DeleteBehavior.NoAction);
 
-            // --- Schedules ---
+            // --- Fixed: Schedules ---
             modelBuilder.Entity<Schedule>()
                 .HasOne(s => s.Grade)
                 .WithMany()
                 .HasForeignKey(s => s.GradeId)
                 .OnDelete(DeleteBehavior.NoAction);
 
-            // --- StudentSubjectGrades ---
+            // --- Fixed: StudentSubjectGrades ---
             modelBuilder.Entity<StudentSubjectGrade>()
                 .HasOne(ssg => ssg.Grade)
                 .WithMany()
@@ -67,7 +73,8 @@ namespace PopeShenoudaSeminary.Data
                 .HasForeignKey(ssg => ssg.SubjectId)
                 .OnDelete(DeleteBehavior.NoAction);
 
-            // Prevent duplicate grades for the same student, subject, academic level, academic year, and exam round
+            // Prevent duplicate grade for the same student,
+            // subject, grade level, academic year, and exam round
             modelBuilder.Entity<StudentSubjectGrade>()
                 .HasIndex(x => new
                 {
@@ -80,5 +87,8 @@ namespace PopeShenoudaSeminary.Data
                 .IsUnique()
                 .HasDatabaseName("IX_StudentSubjectGrades_StudentId_SubjectId_GradeId_Year_Round");
         }
+
+
+
     }
 }
